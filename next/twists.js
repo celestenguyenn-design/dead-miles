@@ -152,7 +152,7 @@ window.DM = window.DM || {};
     function spawnNamed(g) {
       const pool = g.zs.filter(z => !z.dead && !z.raider && !z.boss && !z.special);
       const o0 = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null; if (!o0) return null;
-      const z = H().spawn(o0.x + 20, o0.y, { st: 'idle', twNamed: 1, boss: 1 });
+      const z = H().spawn(o0.x + 20, o0.y, { st: 'idle', twNamed: 1, boss: 1, pic: h.townBoss ? 'town' + h.townBoss : 'shambler' });   // 0.74: their portrait
       z.hp = z.maxHp = Math.round((o0.maxHp || 100) * (h.townBoss ? 10 : 5)); z.dmgMul = h.townBoss ? 2 : 1.6; z.kind = o0.kind;
       return z;
     }

@@ -1465,3 +1465,12 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   of the skull), the boss card (greyed out once it is down) and the boss info sheet. Town bosses town1-10 (The Foreman ...
   The Keeper, by TOWNS index; made without a reference to stretch the credits) show on the road east sheet under the
   chapter, with whether their hideout is still in your houses. SpriteCook balance left: 24 credits.
+- 0.74.0 (owner: "I want the new art everywhere"; picked: keep the customisable player): art.js drawRig draws a SpriteCook
+  picture instead of the rig whenever one fits (ART.picFor: pose.pic first, then zombie/zombieT -> zombie, zombie_runner/
+  bloater/screamer/armored -> their picture, crew_* -> one of courier/ama/coach/sal/ray/jo/fitz/mo/lena by a hash of the key).
+  ART.drawPic puts the picture's feet where the rig's feet were, about as tall as the drawn zombie (PIC_H 210 rig units),
+  keeps rot/sx/sy/alpha/flip, turns the swinging parts into a small lean, and flashes with a cached white/red silhouette.
+  So houses (and the fog cut-outs), the title screen, the map marker, crew runs, the crew sheet and NPCs all switch at once.
+  house.js: plain walkers are split between zombie and shambler; Krampus -> krampus; the weekly boss (z.pic from boss.js)
+  -> boss_<id>; named zombies (twists.js) -> their town boss portrait or shambler; the zombie turkey -> zturkey.
+  Still drawn: the player (customisable look + cosmetics), raiders (hostile survivors), friends' portraits, Dot's shop.

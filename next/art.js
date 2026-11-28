@@ -112,6 +112,9 @@ const ART = (() => {
   /* pose: { rot (radians, whole body about feet), sx, sy, parts:{name:{r,dx,dy}} , flash(0..1), alpha }
      x,y = feet in current transform space; scale = css px per svg unit; flip: true = mirror */
   function drawRig(ctx, key, x, y, scale, flip, pose) {
+    // 0.74 (owner: "I want the new art everywhere"): a SpriteCook picture stands in for the drawn rig when there is one
+    // (every zombie, the crew, NPCs). The player keeps the customisable drawn rig.
+    const pn = picFor(key, pose), pim = pn && img(pn); if (pim) { drawPic(ctx, pim, x, y, scale, flip, pose); return; }
     const rig = rigs[key]; if (!rig) return;
     const s = scale / rig.res;
     ctx.save();
@@ -1409,11 +1412,38 @@ const ART = (() => {
   function addIcons(o) { for (const k in o) { if (/^data:/.test(o[k])) iconURL[k] = o[k]; else { EXTRA_ICONS[k] = o[k]; iconURL[k] = svgURL(o[k], '-36 -36 72 72', 96, 96); } } }
   // 0.52: the base's own paint (base.js applyPaint): override one room style's wall face and floor after houseLook(null)
   function paintRoom(k, wall, floor) { if (!WALL0) WALL0 = JSON.parse(JSON.stringify(WALLFACE)); if (wall && WALLFACE[k]) Object.assign(WALLFACE[k], wall); if (floor && FLOOR[k]) Object.assign(FLOOR[k], floor); }
+  // 0.74: which picture a rig key uses. pose.pic wins (a boss, Krampus, a named zombie); null in pose.pic = keep the rig.
+  const RIG_PIC = { zombie: 'zombie', zombieT: 'zombie', zombie_runner: 'runner', zombie_bloater: 'bloater', zombie_screamer: 'screamer', zombie_armored: 'armored' };
+  const PEOPLE = ['courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo', 'lena'];
+  const strHash = t => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; };
+  function picFor(key, pose) {
+    if (pose && pose.pic !== undefined) return pose.pic;
+    if (RIG_PIC[key]) return RIG_PIC[key];
+    if (/^crew_/.test(key)) return PEOPLE[strHash(key) % PEOPLE.length];   // crew members, the NPC who asks to join, quest givers
+    return null;
+  }
+  // a picture drawn where the rig would be: feet on (x, y), about as tall as the drawn zombie (194 rig units) - the chibi
+  // pictures carry a bigger head. rot / sx / sy / alpha / flip work as for the rig; the swinging parts become a small lean.
+  const PIC_H = 210, tints = new Map();
+  function tinted(im, col) { const k = col + im.src; let c = tints.get(k); if (!c) { c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); tints.set(k, c); } return c; }
+  function drawPic(ctx, im, x, y, scale, flip, pose) {
+    pose = pose || {}; const pp = pose.parts || {};
+    const h = PIC_H * scale * (pose.sy || 1), w = im.width * h / im.height * (pose.sx || 1);
+    const lean = ((pp.head && pp.head.r) || 0) * .35 + ((pp.armF && pp.armF.r) || 0) * .08;
+    ctx.save(); ctx.translate(x, y); if (pose.rot) ctx.rotate(pose.rot);
+    ctx.transform(1, 0, (flip ? 1 : -1) * lean, 1, 0, 0); if (flip) ctx.scale(-1, 1);
+    if (pose.alpha != null) ctx.globalAlpha *= pose.alpha;
+    ctx.drawImage(im, -w / 2, -h + 2 * scale, w, h);
+    if (pose.flash > 0) { ctx.globalAlpha *= Math.min(1, pose.flash) * .75; ctx.drawImage(tinted(im, pose.flashRed ? '#ff4a3a' : '#ffffff'), -w / 2, -h + 2 * scale, w, h); }
+    ctx.restore();
+  }
   // 0.72 hand-picked illustrations (img/*.webp, made with SpriteCook): loaded once, null until ready
   const IMGS = {};
   function img(name) { let e = IMGS[name]; if (!e) { e = IMGS[name] = { ok: false, im: new Image() }; e.im.onload = () => { e.ok = true; }; e.im.src = 'img/' + name + '.webp'; } return e.ok ? e.im : null; }
   // the SpriteCook girl stands in for the player only when the chosen look matches her (pink hair + pink hoodie)
   const pinkGirl = lk => !!(lk && lk.hairC === 4 && (lk.coat === 6 || lk.coat === 7));
-  ['dot', 'you', 'wince0', 'wince1', 'wince3', 'zombie', 'lena', 'cat0', 'cat1', 'cat2', 'cat3', 'dog0', 'dog1', 'dog2', 'dog3'].forEach(img);
-  return { img, pinkGirl, addIcons, P, LOOK, rigs, buildRig, drawRig, buildIcons, iconURL, rr, blk, line, dot, hash, drawFloorTile, drawWallFace, houseLook, paintRoom, FURN, geo, candle, VB, WEAPON_ART };
+  ['dot', 'you', 'wince0', 'wince1', 'wince3', 'zombie', 'lena', 'cat0', 'cat1', 'cat2', 'cat3', 'dog0', 'dog1', 'dog2', 'dog3',
+    'runner', 'bloater', 'screamer', 'armored', 'shambler', 'courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo'].forEach(img);   // 0.74: the house cast
+  return { img, pinkGirl, drawPic, picFor, addIcons, P, LOOK, rigs, buildRig, drawRig, buildIcons, iconURL, rr, blk, line, dot, hash, drawFloorTile, drawWallFace, houseLook, paintRoom, FURN, geo, candle, VB, WEAPON_ART };
 })();

@@ -234,7 +234,7 @@
     };
     H().start(L, DM.Crew ? DM.Crew.wrap(O, 'boss') : O);
     const g = H().G;
-    const z = H().spawn(7.5 * T, 3.6 * T, { kind: 'wboss', hp: st.hp / B.ARMOR, maxHp: st.max / B.ARMOR, hp0: st.hp / B.ARMOR, hw: 18, hh: 12, scale: 1.55, over: OVER[boss.id], st: 'chase', bst: 'intro', bT: 0, gT: 3, gi: 0, cdS: 0, hunter: true });
+    const z = H().spawn(7.5 * T, 3.6 * T, { kind: 'wboss', hp: st.hp / B.ARMOR, maxHp: st.max / B.ARMOR, hp0: st.hp / B.ARMOR, hw: 18, hh: 12, scale: 1.55, over: OVER[boss.id], pic: 'boss_' + boss.id, st: 'chase', bst: 'intro', bT: 0, gT: 3, gi: 0, cdS: 0, hunter: true });
     z.flip = false; F.z = z;
     g.banners.push({ text: boss.name.toUpperCase(), sub: 'weekly boss', t: 0 }); SFX.play('groan');
   };

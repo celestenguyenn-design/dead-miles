@@ -1686,6 +1686,8 @@
     if (z.st === 'hurt') rot = z.hurtDir * .3 * Math.max(0, 1 - z.stT / .32);
     if (z.dead) rot = z.rot;
     drawShadow(z.x, z.y + 1, z.dead ? 26 : 20, .42);
+    { const im = ART.img && ART.img('zturkey');   // 0.74: the SpriteCook zombie turkey, hopping and pecking
+      if (im) { ART.drawPic(ctx, im, z.x, z.y - Math.abs(Math.cos(z.ph * 3)) * 3 * sp, ZSCALE * .55, dir > 0, { rot: rot + lean * dir + peck * .3 * dir, flash: z.flash, alpha: z.alpha }); return; } }
     ctx.save(); ctx.translate(z.x, z.y - Math.abs(Math.cos(z.ph * 3)) * 3 * sp); ctx.rotate(rot); ctx.scale(dir * 1.35, 1.35);
     const INK = P.INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     // tail fan with missing feathers and bare quills
@@ -1827,8 +1829,10 @@
       if (z.kind === 'screamer' && z.st === 'shriek') { const q = Math.min(1, z.stT / .25); rot = (z.flip ? 1 : -1) * -.12 * q; parts.head = { r: .32 * q }; parts.armF = { r: -.9 * q }; parts.armB = { r: -.8 * q }; x += (Math.random() - .5) * 2.5; }
       if (z.kind === 'armored' && z.st === 'hurt' && z.armor > 0) rot *= .3;
     }
-    z._pose = [x, y + yo, zs, z.flip, { rot, sx, sy, parts, alpha: 1, over, body }];
-    ART.drawRig(ctx, rig, x, y + yo, zs, z.flip, { rot, sx, sy, parts, flash: z.flash, alpha, over, body });
+    // 0.74: the SpriteCook picture for this zombie (a boss, Krampus, a named one, or plain walkers split between two pictures)
+    const pic = z.pic || (z.kind === 'krampus' ? 'krampus' : z.special ? undefined : (Math.floor(z.id * 3) === 2 ? 'shambler' : 'zombie'));
+    z._pose = [x, y + yo, zs, z.flip, { rot, sx, sy, parts, alpha: 1, over, body, pic }];
+    ART.drawRig(ctx, rig, x, y + yo, zs, z.flip, { rot, sx, sy, parts, flash: z.flash, alpha, over, body, pic });
   }
 
   // Fog is sampled on a fine grid (4 per tile) that knows what is *drawn* there: wall faces

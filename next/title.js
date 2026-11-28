@@ -15,6 +15,7 @@
    - Reduced motion: no flashes or bolts (only a soft glow), nothing walks, rain hangs still, the prompt does not pulse.
    The first tap unlocks audio, sets off one close strike with a thunder crack, and fades into the game. */
 'use strict';
+const TPICS = ['zombie', 'shambler', 'runner', 'zombie', 'bloater', 'screamer', 'shambler', 'armored'];
 window.DM = window.DM || {};
 (() => {
   const T = DM.Title = { up: false };
@@ -245,12 +246,12 @@ window.DM = window.DM || {};
     z.spd = (z.near ? 11 : 7) + Math.random() * 6;
   }
   function drawZ(c, z) {
-    const rig = ART.rigs.zombieT ? 'zombieT' : ART.rigs.zombie ? 'zombie' : null;
+    const rig = ART.rigs.zombieT ? 'zombieT' : ART.rigs.zombie ? 'zombie' : ART.img && ART.img('zombie') ? 'zombieT' : null;
     const s = Math.sin(z.ph * 2), tt = t + z.id * 10;
     if (!rig) { c.fillStyle = P.INK; c.beginPath(); c.ellipse(z.x, z.y - 40 * z.sc * 2, 14 * z.sc * 2, 40 * z.sc * 2, 0, 0, 6.29); c.fill(); return; }
     c.fillStyle = 'rgba(8,6,22,.42)'; c.beginPath(); c.ellipse(z.x, z.y + 1, 24 * z.sc, 6 * z.sc, 0, 0, 6.29); c.fill();
     ART.drawRig(c, rig, z.x, z.y - Math.abs(Math.cos(z.ph * 2)) * 3 * z.sc, z.sc, z.dir > 0, {
-      rot: Math.sin(tt * 1.4 + z.ph) * .07 + z.dir * .05,
+      rot: Math.sin(tt * 1.4 + z.ph) * .07 + z.dir * .05, pic: TPICS[Math.abs(Math.floor(z.id * 7)) % TPICS.length],   // 0.74: a mixed SpriteCook crowd
       parts: { legB: { r: s * .4 }, legF: { r: -s * .4 }, armF: { r: -.35 + Math.sin(tt * 3.1) * .12 }, armB: { r: -.3 + Math.sin(tt * 3.1 + 1.3) * .12 }, head: { r: Math.sin(tt * 1.7) * .12 } },
     });
   }
