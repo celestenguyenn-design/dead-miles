@@ -1534,3 +1534,12 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   34 HP with two walkers on it used to die; now it stays alive behind her.
 - 0.79.2 (owner: "the turkeys became too small"): the zombie turkey picture in houses at ZSCALE x .85 (was x .55, set in
   0.74) - about as tall as a walker, as the drawn turkey was.
+- 0.80.0 (owner: "remove the characters we can select ... just use those as NPCs", "the skin colours are too dull and dark",
+  "no option to change your eye colour", "the walking animation is really bad, it's like a monopoly piece", "a white
+  background in between the legs"): everyone is their own creator character (ART.playerPic -> 'doll'; the Character
+  grid is gone; the SpriteCook pictures stay as crew / NPCs). doll.js has its own 9 skins (porcelain to rich, DL.SKINS,
+  look.dSkin; old looks map to the nearest) and 9 eye colours (DL.EYES, look.dEye) - build.py now normalises skin to
+  full brightness and cuts the irises into an 'eye' panel. build.py fg() also clears background closed in by the legs
+  and feet. ART.drawPic walks: below 74% of the picture the legs split in two and lift / swing in turn with the pose's
+  legF / legB (the same numbers that drive the drawn rigs), the body bobs on top with a 7% overlap - for the player,
+  other players, crew and zombies; the Home scene uses it too.

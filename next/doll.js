@@ -8,7 +8,7 @@
 'use strict';
 (() => {
   if (typeof ART === 'undefined') return;
-  const L = ART.LOOK, V = '1';
+  const L = ART.LOOK, V = '2';
   const DL = ART.dollKit = { meta: null };
   fetch('img/doll/doll.json?v=' + V).then(r => r.json()).then(m => { DL.meta = m; }).catch(() => { });
   const SHEETS = {};
@@ -19,6 +19,12 @@
     tops: { tank: 'Tank top', longsleeve: 'Long sleeve', shirt: 'Shirt', hoodie: 'Hoodie', sweater: 'Sweater', track: 'Track jacket', bomber: 'Bomber', puffer: 'Puffer' },
     bottoms: { leggings: 'Leggings', shorts: 'Shorts', cargo: 'Cargo shorts', pleated: 'Pleated skirt', kneeskirt: 'Long skirt', jeans: 'Jeans', joggers: 'Joggers' },
   };
+  // 0.80 (owner: "the skin colours are too dull and dark even for pale and light"): the creator's own, brighter range
+  DL.SKINS = [['#fff1e6', 'Porcelain'], ['#ffe0c8', 'Fair'], ['#f9cfae', 'Light'], ['#efb88f', 'Warm'], ['#dc9f72', 'Tan'], ['#c4875a', 'Golden'], ['#a76b45', 'Brown'], ['#82502f', 'Deep'], ['#5e3820', 'Rich']];
+  DL.EYES = [['#8a5a3a', 'Brown'], ['#5a3826', 'Dark'], ['#a8803c', 'Hazel'], ['#5c9a58', 'Green'], ['#4f86c8', 'Blue'], ['#8d97a6', 'Grey'], ['#8d64c4', 'Violet'], ['#d0a03c', 'Amber'], ['#c8505a', 'Red']];
+  const OLDSKIN = [1, 2, 4, 5, 6, 7];   // the old 6 skins -> the nearest new one
+  DL.skinOf = lk => lk.dSkin != null ? +lk.dSkin : OLDSKIN[lk.skin] != null ? OLDSKIN[lk.skin] : 2;
+  DL.eyeOf = lk => lk.dEye != null ? +lk.dEye : 0;
   // an old look (before the creator) gets the nearest painted hairstyle
   const FROM_OLD = ['bob', 'longstraight', 'spacebuns', 'buzz', 'curlymop', 'buzz', 'ponytail', 'spiky', 'afro', 'sidebangs', 'braids', 'spiky', 'pigtails', 'sidebangs'];
   DL.parts = lk => ({
@@ -42,11 +48,11 @@
   ART.doll = function (look) {
     const M = DL.meta; if (!M || !look) return null;
     let lk; try { lk = L.norm(look); } catch (e) { return null; }
-    const P = DL.parts(lk), key = [P.hair, P.top, P.bot, lk.skin, lk.hairC, lk.coat, lk.pants].join('|');
+    const P = DL.parts(lk), key = [P.hair, P.top, P.bot, DL.skinOf(lk), DL.eyeOf(lk), lk.hairC, lk.coat, lk.pants].join('|');
     let c = CACHE.get(key); if (c) return c;
     const order = [['body', 'body'], ['bot', P.bot === 'leggings' ? null : 'bot_' + P.bot], ['top', P.top === 'tank' ? null : 'top_' + P.top], ['hair', 'hair_' + P.hair]].filter(x => x[1]);
     const ims = order.map(([, n]) => sheet(n)); if (ims.some(im => !im)) return null;   // still loading
-    const col = { skin: (L.skins[lk.skin] || L.skins[0])[0], hair: L.hairs[lk.hairC] || L.hairs[0], top: (L.coats[lk.coat] || L.coats[0])[0], bot: (L.pants[lk.pants] || L.pants[0])[0] };
+    const col = { skin: (DL.SKINS[DL.skinOf(lk)] || DL.SKINS[2])[0], eye: (DL.EYES[DL.eyeOf(lk)] || DL.EYES[0])[0], hair: L.hairs[lk.hairC] || L.hairs[0], top: (L.coats[lk.coat] || L.coats[0])[0], bot: (L.pants[lk.pants] || L.pants[0])[0] };
     c = document.createElement('canvas'); c.width = M.w; c.height = M.h; const x = c.getContext('2d');
     order.forEach(([, n], j) => { const roles = M.files[n], im = ims[j]; roles.forEach((r, i) => drawPanel(x, im, i, roles.length, r === 'fixed' ? null : col[r])); });
     c.picScale = M.h / (M.feet - M.top); c.footPad = (M.h - M.feet) / M.h; c.topPad = M.top / M.h;

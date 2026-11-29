@@ -1449,7 +1449,8 @@ const ART = (() => {
   let previewPic;   // the look editor's pick while it is open (undefined = none)
   const curS = () => DM.S || (DM.Game && DM.Game.data && DM.Game.data() && DM.Game.data().survivor);
   // 0.79: 'drawn' (Make your own) and no pick at all are the painted creator character (doll.js), built from her look
-  function playerPic(s) { const p = s && s.pic; if (p && p !== 'drawn' && PLAYER_PICS.includes(p)) return p; return 'doll'; }
+  // 0.80 (owner: "remove the characters we can select ... just use those as NPCs"): every player is their own character
+  function playerPic(s) { return 'doll'; }
   let previewLook;   // the look being edited
   function setPreviewPic(p, lk) { previewPic = p; previewLook = lk; }
   const mePic = () => previewPic !== undefined ? (previewPic === 'drawn' ? 'doll' : previewPic) : playerPic(curS());
@@ -1477,7 +1478,18 @@ const ART = (() => {
     ctx.save(); ctx.translate(x, y); if (pose.rot) ctx.rotate(pose.rot);
     ctx.transform(1, 0, (flip ? 1 : -1) * lean, 1, 0, 0); if (flip) ctx.scale(-1, 1);
     if (pose.alpha != null) ctx.globalAlpha *= pose.alpha;
-    ctx.drawImage(im, -w / 2, -h + 2 * scale + pad, w, h);
+    // 0.80 (owner: "the walking animation is really bad, it's like a monopoly piece"): a stepping walk. The lower legs are
+    // split down the middle and each lifts and swings in turn with the pose's leg swing (legF / legB, the same numbers
+    // that drive the drawn rigs); the body bobs on top and overlaps the legs, so no seam shows.
+    const lf = (pp.legF && pp.legF.r) || 0, lb = (pp.legB && pp.legB.r) || 0, stepA = Math.abs(lf) + Math.abs(lb);
+    if (stepA > .02 && !(pose.alpha < .99)) {
+      const sp = .74, ov = .07, top = -h + 2 * scale + pad, sy0 = im.height * sp, half = im.width / 2, lh = h * (1 - sp);
+      const lift = k => Math.max(0, k) * h * .11, sw = k => k * w * .1;
+      ctx.drawImage(im, 0, sy0, half, im.height - sy0, -w / 2 + sw(lf), top + h * sp - lift(lf), w / 2, lh);
+      ctx.drawImage(im, half, sy0, half, im.height - sy0, sw(lb), top + h * sp - lift(lb), w / 2, lh);
+      const bob = Math.min(stepA, .6) * h * .05;   // up as a foot lifts, down as both land
+      ctx.drawImage(im, 0, 0, im.width, im.height * (sp + ov), -w / 2, top - bob, w, h * (sp + ov));
+    } else ctx.drawImage(im, -w / 2, -h + 2 * scale + pad, w, h);
     if (pose.flash > 0) { ctx.globalAlpha *= Math.min(1, pose.flash) * .75; ctx.drawImage(tinted(im, pose.flashRed ? '#ff4a3a' : '#ffffff'), -w / 2, -h + 2 * scale + pad, w, h); }
     ctx.restore();
   }

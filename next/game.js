@@ -16,7 +16,7 @@ var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform
 })();
 /* Bump with every release: also next/version.txt and the ?v= on the scripts in next/index.html. Phones that see a
    newer version.txt save and reload once, so friends do not wait out the GitHub Pages cache. */
-const NEXT_VERSION = '0.79.2';
+const NEXT_VERSION = '0.80.0';
 /* Dead Miles (next) - meta game: save, character creation, steps -> scouted houses, home screen, pack/stash.
    Steps arrive through ONE function: DM.addSteps(n, src) with src 'phone' | 'typed' | 'walk'.
    DM.onlineState is reserved for the account panel (net.js, written separately). */
@@ -1199,8 +1199,9 @@ const NEXT_VERSION = '0.79.2';
     x.fillStyle = 'rgba(8,6,22,.4)'; x.beginPath(); x.ellipse(cx, fy, 24, 5, 0, 0, 6.28); x.fill();
     const gIm = ART.playerImg(SV.survivor, waving ? 'wince3' : walking ? 'wince0' : null);   // 0.77: whichever character she picked (0.79: or made)
     if (gIm) {   // 0.72: the SpriteCook girl, bobbing along (a hop per step) instead of the drawn rig
-      const h = H * .82 * (gIm.picScale || 1), w = gIm.width * h / gIm.height, bob = walking ? Math.abs(Math.sin(ph)) * 4 : Math.sin(now * 2.4) * .8, sq = walking ? 1 - Math.abs(Math.cos(ph)) * .03 : 1;
-      x.drawImage(gIm, cx - w / 2, fy - h * sq - bob + (gIm.footPad || 0) * h, w, h * sq);
+      // 0.80: drawn with ART.drawPic so she takes real steps (the legs swing in turn) instead of sliding with a hop
+      const bob = walking ? 0 : Math.sin(now * 2.4) * .8;
+      ART.drawPic(x, gIm, cx, fy - bob, H * .82 / 210, false, { sy: walking ? 1 : breathe, rot: walking ? Math.sin(ph * .5) * .03 : 0, parts: walking ? { legF: { r: -s * .42 }, legB: { r: s * .42 } } : {} });
       if (waving) bubble(x, cx + H * .2, fy - H * .8, 'Hi!', Math.min(1, wt * 5, (1.9 - wt) * 5));
     } else if (ART.rigs.survivor) {
       const sh = SV.survivor.hands, wk = sh && D.ITEMS[sh.k] ? D.ITEMS[sh.k].w : 'fists';
@@ -1260,7 +1261,8 @@ const NEXT_VERSION = '0.79.2';
     return `
       <div class="lrow"><div class="kick">Hair</div>${chips('dHair', M.hair, N.hair, P.hair)}</div>
       <div class="lrow"><div class="kick">Hair colour</div>${sw('hairC', LK.hairs, v => v, (v, i) => LK.hairNames[i])}</div>
-      <div class="lrow"><div class="kick">Skin</div>${sw('skin', LK.skins, v => v[0], (v, i) => 'Skin ' + (i + 1))}</div>
+      <div class="lrow"><div class="kick">Skin</div><div class="swatches">${K.SKINS.map(([c, n], i) => `<button class="sw${K.skinOf(lk) === i ? ' on' : ''}" data-dk="dSkin" data-dv="${i}" style="background:${c}" aria-label="${n}"></button>`).join('')}</div></div>
+      <div class="lrow"><div class="kick">Eye colour</div><div class="swatches">${K.EYES.map(([c, n], i) => `<button class="sw${K.eyeOf(lk) === i ? ' on' : ''}" data-dk="dEye" data-dv="${i}" style="background:${c}" aria-label="${n}"></button>`).join('')}</div></div>
       <div class="lrow"><div class="kick">Top</div>${chips('dTop', M.tops, N.tops, P.top)}</div>
       <div class="lrow"><div class="kick">Top colour</div>${sw('coat', LK.coats, v => v[0], v => v[2])}</div>
       <div class="lrow"><div class="kick">Bottoms</div>${chips('dBot', M.bottoms, N.bottoms, P.bot)}</div>
@@ -1307,7 +1309,7 @@ const NEXT_VERSION = '0.79.2';
   function renderCreate() {
     $('#menu').className = 'create';
     const lk = cre.look, ward = creEdit && creTab === 'wardrobe', nn = creEdit ? newCos() : 0;
-    if (!cre.pic) cre.pic = 'drawn'; ART.setPreviewPic(cre.pic, cre.look); if (ART.dollKit) ART.dollKit.preload();   // 0.77: the portrait shows the pick while editing
+    cre.pic = 'drawn'; ART.setPreviewPic(cre.pic, cre.look);   // 0.80: everyone makes their own if (ART.dollKit) ART.dollKit.preload();   // 0.77: the portrait shows the pick while editing
     $('#mbody').innerHTML = `
       <div class="mhead"><div class="logo">${DM.Logo ? DM.Logo.mini() : 'DEAD MILES'}</div><div class="kick">${ward ? 'your wardrobe' : creEdit ? 'edit your look' : 'a new survivor'}</div></div>
       ${creEdit ? `<div id="ltabs"><button data-lt="look" class="${ward ? '' : 'on'}">Look</button><button data-lt="wardrobe" class="${ward ? 'on' : ''}">Wardrobe${nn ? `<i class="nbadge">${nn}</i>` : ''}</button></div>` : ''}
@@ -1315,7 +1317,7 @@ const NEXT_VERSION = '0.79.2';
         <div class="cprev"><canvas id="cPort" width="260" height="320"></canvas>${ward || cre.pic !== 'drawn' ? '' : '<button class="mbtn sm ghost" id="cRand">Randomise</button>'}</div>
         <div class="cform">${creEdit ? '' : `<label class="kick" for="cName">Name</label>
           <input id="cName" maxlength="16" placeholder="Your name" value="${esc(cre.name)}" autocomplete="off">`}
-          ${ward ? wardrobeHTML(lk) : picRows() + (cre.pic === 'drawn' ? dollRows(lk) : '')}
+          ${ward ? wardrobeHTML(lk) : dollRows(lk)}
         </div>
       </div>
       ${ward ? '<button class="mbtn big" id="cSave">Done</button>' : creEdit ? '<button class="mbtn big" id="cSave">Save look</button><button class="mbtn big ghost" id="cCancel">Cancel</button>' : `<div class="kick sect">Job</div>
@@ -1325,7 +1327,7 @@ const NEXT_VERSION = '0.79.2';
     if ($('#cName')) $('#cName').oninput = e => cre.name = e.target.value;
     if (ward) bindWardrobe(lk); else { bindLook(lk, renderCreate); bindPics(renderCreate); bindDoll(lk, renderCreate); }
     document.querySelectorAll('#ltabs button').forEach(b => b.onclick = () => { commitSeen(); creTab = b.dataset.lt; SFX.play('ui'); renderCreate(); $('#menu').scrollTo(0, 0); });
-    if ($('#cRand')) $('#cRand').onclick = async () => { cre.look = Object.assign(LK.random(), { cos: cre.look.cos }); { const M = ART.dollKit && ART.dollKit.meta, pick = a => a[Math.floor(Math.random() * a.length)]; if (M) Object.assign(cre.look, { dHair: pick(M.hair.filter(h => h !== 'bald')), dTop: pick(M.tops), dBot: pick(M.bottoms) }); } ART.setPreviewPic(cre.pic, cre.look); SFX.play('ui'); await E.buildSurvivor(cre.look); renderCreate(); };
+    if ($('#cRand')) $('#cRand').onclick = async () => { cre.look = Object.assign(LK.random(), { cos: cre.look.cos, dSkin: Math.floor(Math.random() * 9), dEye: Math.floor(Math.random() * 9) }); { const M = ART.dollKit && ART.dollKit.meta, pick = a => a[Math.floor(Math.random() * a.length)]; if (M) Object.assign(cre.look, { dHair: pick(M.hair.filter(h => h !== 'bald')), dTop: pick(M.tops), dBot: pick(M.bottoms) }); } ART.setPreviewPic(cre.pic, cre.look); SFX.play('ui'); await E.buildSurvivor(cre.look); renderCreate(); };
     document.querySelectorAll('.job').forEach(b => b.onclick = () => { cre.job = b.dataset.j; SFX.play('ui'); renderCreate(); });
     if (creEdit) {
       $('#cSave').onclick = async () => { commitSeen(); SV.survivor.look = LK.norm(cre.look); SV.survivor.pic = cre.pic; ART.setPreviewPic(undefined); Game.save(); publish(); creEdit = false; await E.buildSurvivor(SV.survivor.look); renderHome(); toast('Looking good', 1.2); };

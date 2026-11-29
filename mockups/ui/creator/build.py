@@ -31,10 +31,16 @@ def register(a, ref, region, r=14, key=None):
     e, dx, dy = best
     if key: OFFS[key] = [int(dx), int(dy), float(e)]
     return np.roll(np.roll(a, dy, 0), dx, 1), e
+ROWS = np.arange(H)[:, None]
 def fg(a):
     I = Image.fromarray(a.astype('uint8')); w, h = I.size; M = I.copy()
     for p in [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]: ImageDraw.floodfill(M, p, (255, 0, 255), thresh=30)
-    m = np.asarray(M); return ~((m[..., 0] == 255) & (m[..., 1] == 0) & (m[..., 2] == 255))
+    m = np.asarray(M); bg = (m[..., 0] == 255) & (m[..., 1] == 0) & (m[..., 2] == 255)
+    # 0.80 (owner: "a white background in between the legs"): background the flood fill can't reach - closed in by the
+    # legs and the feet, or an arm and the body - is still background. Small white bits (eye whites, highlights) stay.
+    white = (a.min(2) > 232) & ~bg & (ROWS > NECK); lab, n = ndimage.label(white)
+    if n: sz = ndimage.sum(white, lab, range(1, n + 1)); bg |= np.isin(lab, 1 + np.where(sz > 250)[0])
+    return ~bg
 def hsv(a):
     a = a / 255.; mx = a.max(2); mn = a.min(2); d = mx - mn + 1e-6; r, g, b = a[..., 0], a[..., 1], a[..., 2]
     h = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) / 6
@@ -69,9 +75,10 @@ def accessory(a, h, s, v):
 def cloth(a, h, s, v): return ~accessory(a, h, s, v) & ~EYE
 def hairp(a, h, s, v): return (h < .11) & (s > .3) & (v > .1) & (v < .92) & ~EYE
 def legg(a, h, s, v): return ~accessory(a, h, s, v)
-def grey(a, m):   # normalise the painted shading so the middle of the part sits at 0.82
+def grey(a, m, mid=.82):   # normalise the painted shading so the middle of the part sits at `mid`
     L = a.mean(2) / 255.; med = np.median(L[m]) if m.any() else .7
-    return np.clip(L / max(med, .05) * .82, 0, 1)
+    return np.clip(L / max(med, .05) * mid, 0, 1)
+MID = {'skin': .97, 'eye': .9}   # 0.80 (owner: "the skin colours are too dull and dark"): skin keeps its full brightness
 
 parts, files = {}, {}
 def save(name, a, alpha_soft, panels):
@@ -82,7 +89,7 @@ def save(name, a, alpha_soft, panels):
     for role, m in panels:
         al = (np.asarray(Image.fromarray((m * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(.9))).astype(float) / 255.) * alpha_soft
         if role == 'fixed': rgb = a
-        else: g = grey(a, m) * 255; rgb = np.dstack([g, g, g])
+        else: g = grey(a, m, MID.get(role, .82)) * 255; rgb = np.dstack([g, g, g])
         im = np.dstack([rgb, al * 255]).astype('uint8')
         imgs.append(Image.fromarray(im).crop(BOX))
     w, h = imgs[0].size; sw, sh = round(w * SCALE), round(h * SCALE)
@@ -114,7 +121,9 @@ for n in HAIRS:
     m = (fg(a) & (ROWS < NECK)) | below
     hairm = (clean((d > 55) & hairp(a, h_, s_, v_), 300, 4) | below) & ~EYE if n != 'bald' else np.zeros_like(m)
     f, sk, p = kind_masks(a, m, lambda *_: hairm, isskin(a) & ~hairm)
-    save('hair_' + n, a, m.astype(float), [('fixed', f), ('skin', sk), ('hair', p)])
+    # 0.80: the irises get their own panel (eye colour): the coloured part of each eye, not the white or the pupil's shine
+    iris = EYE & m & (s_ > .3) & (v_ > .12) & (v_ < .9) & ~hairm; f = f & ~iris; sk = sk & ~iris
+    save('hair_' + n, a, m.astype(float), [('fixed', f), ('skin', sk), ('hair', p), ('eye', iris)])
     print('hair', n, 'err %.1f' % e)
 
 # ---- tops: what differs from the tank top, neck to hips
