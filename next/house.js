@@ -1687,7 +1687,7 @@
     if (z.dead) rot = z.rot;
     drawShadow(z.x, z.y + 1, z.dead ? 26 : 20, .42);
     { const im = ART.img && ART.img('zturkey');   // 0.74: the SpriteCook zombie turkey, hopping and pecking
-      if (im) { ART.drawPic(ctx, im, z.x, z.y - Math.abs(Math.cos(z.ph * 3)) * 3 * sp, ZSCALE * .55, dir > 0, { rot: rot + lean * dir + peck * .3 * dir, flash: z.flash, alpha: z.alpha }); return; } }
+      if (im) { ART.drawPic(ctx, im, z.x, z.y - Math.abs(Math.cos(z.ph * 3)) * 3 * sp, ZSCALE * .85, dir > 0, { rot: rot + lean * dir + peck * .3 * dir, flash: z.flash, alpha: z.alpha }); return; } }
     ctx.save(); ctx.translate(z.x, z.y - Math.abs(Math.cos(z.ph * 3)) * 3 * sp); ctx.rotate(rot); ctx.scale(dir * 1.35, 1.35);
     const INK = P.INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     // tail fan with missing feathers and bare quills

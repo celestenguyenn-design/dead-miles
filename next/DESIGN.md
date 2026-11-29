@@ -1532,3 +1532,5 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   (p.running), and for 1.1 s after; when below 30% HP with a zombie close it falls back to her far side from the zombie
   (so she is between them) instead of fighting to the death (which is permanent in a house). Tested: a companion at
   34 HP with two walkers on it used to die; now it stays alive behind her.
+- 0.79.2 (owner: "the turkeys became too small"): the zombie turkey picture in houses at ZSCALE x .85 (was x .55, set in
+  0.74) - about as tall as a walker, as the drawn turkey was.
