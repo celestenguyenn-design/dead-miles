@@ -49,6 +49,35 @@
     t.globalCompositeOperation = 'destination-in'; t.drawImage(im, i * w, 0, w, h, 0, 0, w, h);
     ctx.drawImage(TMP, 0, 0);
   }
+  // 0.81.4 (owner: "just draw it the ugly way"): wardrobe pieces without a painted picture use the game's own drawings
+  // (ART.LOOK.COS[k].svg, made for the old side-on figure), moved onto the painted character. Doll canvas: head centre
+  // (176, 180), eyes at y 212 and x 127 / 225, neck at y 281. Hats map the old head (centre 0.5, -147.5) at x3.05; face
+  // items map the old eyes (12.7, -139; 15.4 apart) stretched to the doll's wider eyes; neck items the old collar;
+  // back items sit behind the body (wings and capes on both sides).
+  const DOLL_INK = '#5a3a32';
+  const COS_T = {
+    hat: 'translate(176 180) scale(3.05) translate(-0.5 147.5)',
+    face: 'translate(176 212) scale(6.4 4.6) translate(-12.7 139)',
+    neck: 'translate(176 286) scale(2.7) translate(-4 115)',
+    back: 'translate(250 420) scale(3.3) translate(38 92)',
+    mouth: 'translate(176 250) scale(4.2) translate(-12.7 127)',
+  };
+  const MOUTH = { bandana: 1, mustache: 1, gasmask: 1 }, HALO = { halo: 1 };
+  const BOTH = { batwings: 1, cape: 1 };
+  const COSIMG = {};
+  function cosImg(k, slot) {
+    const id = k + '|' + slot; let e = COSIMG[id]; if (e) return e.ok ? e.im : e.bad ? false : null;
+    e = COSIMG[id] = { ok: false, im: new Image() };
+    const C = L.COS[k]; let g = ''; try { g = C && C.svg ? C.svg() : ''; } catch (er) { g = ''; }
+    if (!g) { e.bad = 1; return false; }
+    g = g.split('#11142f').join(DOLL_INK).replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${(+w * .7).toFixed(2)}"`);
+    const M = DL.meta, t = slot === 'face' && MOUTH[k] ? COS_T.mouth : slot === 'hat' && HALO[k] ? COS_T.hat.replace('translate(176 180)', 'translate(176 205)') : COS_T[slot];
+    let body = `<g transform="${t}">${g}</g>`;
+    if (slot === 'back' && BOTH[k]) body += `<g transform="translate(352 0) scale(-1 1)"><g transform="${t}">${g}</g></g>`;   // mirrored about the body's centre (x 176)
+    e.im.onload = () => { e.ok = true; }; e.im.onerror = () => { e.bad = 1; };
+    e.im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${M.w} ${M.h}" width="${M.w}" height="${M.h}">${body}</svg>`);
+    return null;
+  }
   const CACHE = new Map();
   ART.doll = function (look) {
     const M = DL.meta; if (!M || !look) return null;
@@ -62,9 +91,15 @@
       ['cos', has(cs.back) ? 'cos_' + cs.back : null], ['cos', has(cs.neck) ? 'cos_' + cs.neck : null], ['hair', 'hair_' + P.hair],
       ['cos', has(cs.face) ? 'cos_' + cs.face : null], ['cos', has(cs.hat) ? 'cos_' + cs.hat : null]].filter(x => x[1]);
     const ims = order.map(([, n]) => sheet(n)); if (ims.some(im => !im)) return null;   // still loading
+    // the drawn wardrobe pieces for anything without a painted picture (outfits keep the painted top above)
+    const drawn = {}; for (const slot of ['back', 'neck', 'face', 'hat']) if (cs[slot] && !has(cs[slot])) { const im = cosImg(cs[slot], slot); if (im === null) return null; if (im) drawn[slot] = im; }
     const col = { skin: (DL.SKINS[DL.skinOf(lk)] || DL.SKINS[2])[0], eye: (DL.EYES[DL.eyeOf(lk)] || DL.EYES[0])[0], hair: L.hairs[lk.hairC] || L.hairs[0], top: outfitOf(lk) ? L.COS[outfitOf(lk)].col[0] : (L.coats[lk.coat] || L.coats[0])[0], bot: (L.pants[lk.pants] || L.pants[0])[0] };
     c = document.createElement('canvas'); c.width = M.w; c.height = M.h; const x = c.getContext('2d');
-    order.forEach(([, n], j) => { const roles = M.files[n], im = ims[j]; roles.forEach((r, i) => drawPanel(x, im, i, roles.length, r === 'fixed' ? null : col[r])); });
+    if (drawn.back) x.drawImage(drawn.back, 0, 0);   // behind the body
+    order.forEach(([kind, n], j) => {
+      const roles = M.files[n], im = ims[j]; roles.forEach((r, i) => drawPanel(x, im, i, roles.length, r === 'fixed' ? null : col[r]));
+      if (kind === 'hair') { if (drawn.neck) x.drawImage(drawn.neck, 0, 0); if (drawn.face) x.drawImage(drawn.face, 0, 0); if (drawn.hat) x.drawImage(drawn.hat, 0, 0); }
+    });
     c.picScale = M.h / (M.feet - M.top); c.footPad = (M.h - M.feet) / M.h; c.topPad = M.top / M.h;
     if (CACHE.size > 40) CACHE.delete(CACHE.keys().next().value);
     CACHE.set(key, c); return c;

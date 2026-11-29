@@ -1567,3 +1567,8 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   in doll.json "cos"; doll.js draws them in order body, bottoms, top (or the outfit picture), back, neck, hair, face, hat.
   An item without a picture yet: outfits fall back to the nearest painted top, the rest stay hidden.
   NEXT SESSION: python3 mockups/ui/creator/gen_cos.py, look at every picture, then build.py, test, bump the version.
+- 0.81.4 (owner: "just draw it the ugly way"): wardrobe hats, face, neck and back pieces show on the painted characters
+  using the game's own item drawings (art.js COS[k].svg), moved onto the doll with per-slot transforms in doll.js
+  (COS_T; mouth items and the halo have their own); back items sit behind the body, wings and capes on both sides.
+  Outfits keep the nearest painted top in the outfit's colour (0.81.2). A painted picture (build.py cos/) still wins
+  if one is ever added. gen_cos.py stays for later: the Gemini key works but image models need billing (free tier 0).
