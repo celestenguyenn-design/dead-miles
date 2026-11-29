@@ -1504,3 +1504,13 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   1.15), lines x.52 in a softer brown #6a4438, the cream sticker edge almost gone (oshift .7 -.25), eyes as a brown iris
   with a warm glow, a dark pupil and slightly bigger sparkles (a chosen eye colour keeps its colour), and the default
   "Smile" mouth actually curves up.
+- 0.77.0 (owner: "i just want my character's look to change ... just make a completely new look honestly. it's ugly"):
+  the player is a SpriteCook picture too. survivor.pic picks one of ART.PLAYER_PICS - wanderer (new, made with SpriteCook
+  from the pink girl in a sketchy, earthy hand-inked style: hooded travelling cloak, survival pack; img/wanderer.webp),
+  you (the pink girl), courier, ama, coach, sal, ray, jo, fitz, mo, lena - or 'drawn' for the old customisable figure.
+  No pick yet: the pink look stays the pink girl, everyone else becomes the wanderer. ART.playerPic(s) decides;
+  picFor('survivor' / 'survivorT') uses it (ART.setPreviewPic while Edit look is open), so houses, the title screen, the
+  map and the portraits follow. In houses the picture still carries her weapon (art.js heldWeapon: the rig's bat part or
+  WEAPON_ART, swinging as posed). Edit look / new survivor: a "Character" grid of the pictures + "Make your own" (the old
+  rows only show for that). Crew never get the player's own picture. Friends see the picked character (publish extra.pic).
+  Hats and wardrobe cosmetics only show on a made-your-own character. SpriteCook credits left: 8.

@@ -128,7 +128,7 @@ const ART = (() => {
   function drawRig(ctx, key, x, y, scale, flip, pose) {
     // 0.74 (owner: "I want the new art everywhere"): a SpriteCook picture stands in for the drawn rig when there is one
     // (every zombie, the crew, NPCs). The player keeps the customisable drawn rig.
-    const pn = picFor(key, pose), pim = pn && img(pn); if (pim) { drawPic(ctx, pim, x, y, scale, flip, pose); return; }
+    const pn = picFor(key, pose), pim = pn && img(pn); if (pim) { drawPic(ctx, pim, x, y, scale, flip, pose); if (key === 'survivor' || key === 'survivorT') heldWeapon(ctx, key, x, y, scale, flip, pose || {}); return; }
     const rig = rigs[key]; if (!rig) return;
     const s = scale / rig.res;
     ctx.save();
@@ -164,6 +164,17 @@ const ART = (() => {
     ctx.restore();
   }
 
+  // 0.77: a picture player still carries her weapon - the rig's bat part (or the weapon drawn along it), swinging as posed
+  function heldWeapon(ctx, key, x, y, scale, flip, pose) {
+    const rig = rigs[key], w = pose.weapon; if (!rig || !w || w === 'fists') return;
+    const p = rig.byName && rig.byName.bat; if (!p) return; const t = (pose.parts || {}).bat;
+    ctx.save(); ctx.translate(x, y); if (pose.rot) ctx.rotate(pose.rot);
+    ctx.scale((flip ? -1 : 1) * scale, scale * (pose.sy || 1)); ctx.translate(-2, -4);
+    if (pose.alpha != null) ctx.globalAlpha *= pose.alpha;
+    if (t && t.r) { ctx.translate(p.pivot[0], p.pivot[1]); ctx.rotate(t.r); ctx.translate(-p.pivot[0], -p.pivot[1]); }
+    if (w === 'bat') { ctx.drawImage(p.o, VB.x, VB.y, VB.w, VB.h); ctx.drawImage(p.c, VB.x, VB.y, VB.w, VB.h); } else if (WEAPON_ART[w]) WEAPON_ART[w](ctx);
+    ctx.restore();
+  }
   // other weapons drawn in rig space along the bat's line (hand ~ (23,-79), tip toward (55,-20))
   const WEAPON_ART = {
     fists: null,
@@ -1430,10 +1441,20 @@ const ART = (() => {
   const RIG_PIC = { zombie: 'zombie', zombieT: 'zombie', zombie_runner: 'runner', zombie_bloater: 'bloater', zombie_screamer: 'screamer', zombie_armored: 'armored' };
   const PEOPLE = ['courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo', 'lena'];
   const strHash = t => { let h = 7; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) >>> 0; return h; };
+  // 0.77 (owner: "just make a completely new look ... it's ugly"): the player is a SpriteCook picture too, picked in Edit
+  // look (survivor.pic). 'drawn' keeps the old customisable figure. No pick yet: the pink look stays the pink girl,
+  // everyone else becomes the wanderer.
+  const PLAYER_PICS = ['wanderer', 'you', 'courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo', 'lena'];
+  let previewPic;   // the look editor's pick while it is open (undefined = none)
+  const curS = () => DM.S || (DM.Game && DM.Game.data && DM.Game.data() && DM.Game.data().survivor);
+  function playerPic(s) { const p = s && s.pic; if (p === 'drawn') return null; if (p && PLAYER_PICS.includes(p)) return p; return s && pinkGirl(s.look) ? 'you' : 'wanderer'; }
+  function setPreviewPic(p) { previewPic = p; }
+  const mePic = () => previewPic !== undefined ? (previewPic === 'drawn' ? null : previewPic) : playerPic(curS());
   function picFor(key, pose) {
     if (pose && pose.pic !== undefined) return pose.pic;
     if (RIG_PIC[key]) return RIG_PIC[key];
-    if (/^crew_/.test(key)) return PEOPLE[strHash(key) % PEOPLE.length];   // crew members, the NPC who asks to join, quest givers
+    if (key === 'survivor' || key === 'survivorT') return mePic();
+    if (/^crew_/.test(key)) { const me = mePic(), pool = PEOPLE.filter(p => p !== me); return pool[strHash(key) % pool.length]; }   // crew members, the NPC who asks to join, quest givers
     return null;
   }
   // a picture drawn where the rig would be: feet on (x, y), about as tall as the drawn zombie (194 rig units) - the chibi
@@ -1458,6 +1479,6 @@ const ART = (() => {
   // the SpriteCook girl stands in for the player only when the chosen look matches her (pink hair + pink hoodie)
   const pinkGirl = lk => !!(lk && lk.hairC === 4 && (lk.coat === 6 || lk.coat === 7));
   ['dot', 'you', 'wince0', 'wince1', 'wince3', 'zombie', 'lena', 'cat0', 'cat1', 'cat2', 'cat3', 'dog0', 'dog1', 'dog2', 'dog3',
-    'runner', 'bloater', 'screamer', 'armored', 'shambler', 'courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo'].forEach(img);   // 0.74: the house cast
-  return { img, pinkGirl, drawPic, picFor, addIcons, P, LOOK, rigs, buildRig, drawRig, buildIcons, iconURL, rr, blk, line, dot, hash, drawFloorTile, drawWallFace, houseLook, paintRoom, FURN, geo, candle, VB, WEAPON_ART };
+    'runner', 'bloater', 'screamer', 'armored', 'shambler', 'courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo', 'wanderer'].forEach(img);   // 0.74: the house cast (0.77: + the wanderer)
+  return { img, pinkGirl, playerPic, setPreviewPic, PLAYER_PICS, drawPic, picFor, addIcons, P, LOOK, rigs, buildRig, drawRig, buildIcons, iconURL, rr, blk, line, dot, hash, drawFloorTile, drawWallFace, houseLook, paintRoom, FURN, geo, candle, VB, WEAPON_ART };
 })();
