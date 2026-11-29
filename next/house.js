@@ -2163,7 +2163,8 @@
   }
   DM.addToPack = addToPack;
   // 0.15: every card shows the item's kind (data.js D.cat); event / quest items keep their own note
-  const ctag = (k, it) => { const c = D.cat(k); return it.tag && (c === 'event' || c === 'quest' || it.mod || it.charm) ? `<small class="tag">${it.tag}</small>` : `<small class="ctag" style="--cc:${D.CATS[c].c}">${D.CATS[c].n}</small>`; };
+  const ctag = (k, it) => (it.col || k === 'cardpack') ? '<small class="ctag" style="--cc:#7fd9c8">🏠 goes home</small>' : ctag0(k, it);   // 0.75.1: no slot, never lost
+  const ctag0 = (k, it) => { const c = D.cat(k); return it.tag && (c === 'event' || c === 'quest' || it.mod || it.charm) ? `<small class="tag">${it.tag}</small>` : `<small class="ctag" style="--cc:${D.CATS[c].c}">${D.CATS[c].n}</small>`; };
   // 0.19.1: tap the quest chip in a run to open/close the full quest list
   document.addEventListener('click', ev => { const c = ev.target.closest && ev.target.closest('#qchip'); if (!c || !G) return; G.qOpen = !G.qOpen; lastQ = ''; SFX.play('pick'); });
   document.addEventListener('click', ev => { const c = ev.target.closest && ev.target.closest('#rld'); if (!c || !G || G.over) return; ev.stopPropagation(); startReload(); }, true);   // 0.44: the reload button

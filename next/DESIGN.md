@@ -1495,3 +1495,6 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   - Backpack 12 -> 16 base slots, stash 40 -> 60. Collectibles and card packs picked up in a run go straight home
     (DM.homeBound: collect.js c.inbox, filed at home; cards.js packs) - no slot, kept when she goes down. Copies past ★5
     that come home this way are paid out in caps.
+- 0.75.1 (owner: "make sure the collectibles work and actually go home"): tested end to end - a collectible and a card pack
+  in a desk, backpack full 16/16, Take all, go down, back home: both filed (collection 1, packs 1), nothing in the bag.
+  The loot sheet now tags them "🏠 goes home" instead of Collectible / Sell, so it is visible in the run.
