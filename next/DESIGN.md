@@ -1514,13 +1514,3 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   WEAPON_ART, swinging as posed). Edit look / new survivor: a "Character" grid of the pictures + "Make your own" (the old
   rows only show for that). Crew never get the player's own picture. Friends see the picked character (publish extra.pic).
   Hats and wardrobe cosmetics only show on a made-your-own character. SpriteCook credits left: 8.
-- 0.78.0 (owner: "what about other people's characters, like i want character creation to be different too"; picked
-  build-your-own in a new style, no SpriteCook credits): new chibi.js (after art.js) draws a front-facing chibi from the
-  same look object in SVG (big head, glossy gradient eyes with sparkles in 8 styles, 6 mouths, 14 hairstyles each with
-  back / bangs / extras, hood, hoodie in the jacket colour, skirt (Female) or shorts (Male) in the pants colour, socks,
-  shoes, blush, the plaster for "Roughed up", head sizes). Wardrobe: an outfit recolours the hoodie; hat / face / neck /
-  back items reuse their art.js COS svg, moved onto the new figure (COS_T transforms). ART.chibi(look) -> cached canvas
-  (null while drawing), with picScale / footPad / topPad so ART.drawPic sizes it like a SpriteCook picture.
-  "Make your own" (survivor.pic 'drawn') is now this chibi (ART.playerPic -> 'chibi'; ART.playerImg for the Home scene
-  and portraits; the old side-on rig is only used to hold the weapon). Raiders (ART.setKeyLook per raider rig) and
-  friends who made their own are drawn the same way, each from their own look.

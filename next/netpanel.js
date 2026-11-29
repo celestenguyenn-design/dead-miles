@@ -155,9 +155,8 @@
       const key = 'face_' + String(r.handle).replace(/[^a-z0-9_]/gi, ''), sig = JSON.stringify(lk);
       const draw = () => { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height);
         const pp = r && (r.pub || r.extra || r), pic = pp && (pp.pic || (pp.extra && pp.extra.pic));   // 0.77: their picked character
-        const im = ART.img && (pic && pic !== 'drawn' && ART.PLAYER_PICS.includes(pic) ? ART.img(pic) : !pic && ART.pinkGirl(lk) ? ART.img('you') : ART.chibi ? ART.chibi(lk) : null);   // 0.78: a made-your-own friend is drawn as the new chibi
-        if (im) { const w = cv.width * 1.12, h = im.height * w / im.width; x.drawImage(im, (cv.width - w) / 2, cv.height * .04 - (im.topPad || 0) * h, w, h); return; }
-        if (ART.chibi && !(draw.n > 8)) { draw.n = (draw.n || 0) + 1; setTimeout(() => document.body.contains(cv) && draw(), 250); return; }   // 0.78: the chibi is still being drawn
+        const im = ART.img && (pic && pic !== 'drawn' && ART.PLAYER_PICS.includes(pic) ? ART.img(pic) : !pic && ART.pinkGirl(lk) ? ART.img('you') : null);
+        if (im) { const w = cv.width * 1.12, h = im.height * w / im.width; x.drawImage(im, (cv.width - w) / 2, cv.height * .04, w, h); return; }
         ART.drawRig(x, key, cv.width / 2 - 12, cv.height * 2.1, cv.height / 92, false, { weapon: 'fists' }); };
       const f = faceRig[key];
       if (f && f.sig === sig && f.ok) return draw();

@@ -51,8 +51,7 @@ window.DM = window.DM || {};
   };
   const rigName = i => 'raider_' + i;
   const rigP = {};
-  R.ensureRigs = plan => { if (!plan) return; for (const i of plan.looks) if (ART.setKeyLook) ART.setKeyLook(rigName(i), R.LOOKS[i]);   // 0.78: raiders are drawn as the new chibi, each from its own look
-    for (const i of plan.looks) if (!rigP[i]) rigP[i] = ART.buildRig('survivor', DM.E.rigRes || 1.4, ART.LOOK.recolor(R.LOOKS[i]), rigName(i), ART.LOOK.patch(R.LOOKS[i])).catch(() => { delete rigP[i]; }); };
+  R.ensureRigs = plan => { if (!plan) return; for (const i of plan.looks) if (!rigP[i]) rigP[i] = ART.buildRig('survivor', DM.E.rigRes || 1.4, ART.LOOK.recolor(R.LOOKS[i]), rigName(i), ART.LOOK.patch(R.LOOKS[i])).catch(() => { delete rigP[i]; }); };
 
   // what a dead raider carries: part of what it stole, plus its own kit (seeded per raider so a test can repeat it)
   R.dropFor = function (z, rnd = Math.random) {

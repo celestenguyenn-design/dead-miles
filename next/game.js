@@ -16,7 +16,7 @@ var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform
 })();
 /* Bump with every release: also next/version.txt and the ?v= on the scripts in next/index.html. Phones that see a
    newer version.txt save and reload once, so friends do not wait out the GitHub Pages cache. */
-const NEXT_VERSION = '0.78.0';
+const NEXT_VERSION = '0.77.0';
 /* Dead Miles (next) - meta game: save, character creation, steps -> scouted houses, home screen, pack/stash.
    Steps arrive through ONE function: DM.addSteps(n, src) with src 'phone' | 'typed' | 'walk'.
    DM.onlineState is reserved for the account panel (net.js, written separately). */
@@ -1197,10 +1197,10 @@ const NEXT_VERSION = '0.78.0';
     const wt = now - SCN.wave, waving = wt >= 0 && wt < 1.9;   // 2. a wave on opening the app (or a tap)
     const yo = walking ? -Math.abs(Math.cos(ph)) * 3.5 : 0, breathe = 1 + Math.sin(now * 2.4) * .012;
     x.fillStyle = 'rgba(8,6,22,.4)'; x.beginPath(); x.ellipse(cx, fy, 24, 5, 0, 0, 6.28); x.fill();
-    const gIm = ART.playerImg(SV.survivor, waving ? 'wince3' : walking ? 'wince0' : null);   // 0.77: whichever character she picked (0.78: or the one she made)
+    const pn = ART.playerPic(SV.survivor), gIm = pn && ART.img(pn === 'you' ? (waving ? 'wince3' : walking ? 'wince0' : 'you') : pn);   // 0.77: whichever character she picked
     if (gIm) {   // 0.72: the SpriteCook girl, bobbing along (a hop per step) instead of the drawn rig
-      const h = H * .82 * (gIm.picScale || 1), w = gIm.width * h / gIm.height, bob = walking ? Math.abs(Math.sin(ph)) * 4 : Math.sin(now * 2.4) * .8, sq = walking ? 1 - Math.abs(Math.cos(ph)) * .03 : 1;
-      x.drawImage(gIm, cx - w / 2, fy - h * sq - bob + (gIm.footPad || 0) * h, w, h * sq);
+      const h = H * .82, w = gIm.width * h / gIm.height, bob = walking ? Math.abs(Math.sin(ph)) * 4 : Math.sin(now * 2.4) * .8, sq = walking ? 1 - Math.abs(Math.cos(ph)) * .03 : 1;
+      x.drawImage(gIm, cx - w / 2, fy - h * sq - bob, w, h * sq);
       if (waving) bubble(x, cx + H * .2, fy - H * .8, 'Hi!', Math.min(1, wt * 5, (1.9 - wt) * 5));
     } else if (ART.rigs.survivor) {
       const sh = SV.survivor.hands, wk = sh && D.ITEMS[sh.k] ? D.ITEMS[sh.k].w : 'fists';
@@ -1249,7 +1249,7 @@ const NEXT_VERSION = '0.78.0';
       <button class="pick${cre.pic === 'drawn' ? ' on' : ''}" data-pic="drawn"><b>✏️</b><span>Make your own</span></button></div>
       ${cre.pic === 'drawn' ? '' : '<div class="lnote" style="margin-top:6px">Want to choose hair, eyes and clothes yourself? Pick <b>Make your own</b>. Hats and wardrobe pieces show on a made-your-own character.</div>'}</div>`;
   }
-  function bindPics(rerender) { document.querySelectorAll('.cform [data-pic]').forEach(b => b.onclick = () => { cre.pic = b.dataset.pic; ART.setPreviewPic(cre.pic, cre.look); SFX.play('ui'); rerender(); }); }
+  function bindPics(rerender) { document.querySelectorAll('.cform [data-pic]').forEach(b => b.onclick = () => { cre.pic = b.dataset.pic; ART.setPreviewPic(cre.pic); SFX.play('ui'); rerender(); }); }
   function lookRows(lk) {
     const sw = (key, list, colOf, labelOf) => `<div class="swatches">${list.map((v, i) => `<button class="sw${lk[key] === i ? ' on' : ''}" data-k="${key}" data-v="${i}" style="background:${colOf(v)}" aria-label="${labelOf(v, i)}"></button>`).join('')}</div>`;
     return `
@@ -1290,7 +1290,7 @@ const NEXT_VERSION = '0.78.0';
   function renderCreate() {
     $('#menu').className = 'create';
     const lk = cre.look, ward = creEdit && creTab === 'wardrobe', nn = creEdit ? newCos() : 0;
-    if (!cre.pic) cre.pic = 'wanderer'; ART.setPreviewPic(cre.pic, cre.look);   // 0.77: the portrait shows the pick while editing
+    if (!cre.pic) cre.pic = 'wanderer'; ART.setPreviewPic(cre.pic);   // 0.77: the portrait shows the pick while editing
     $('#mbody').innerHTML = `
       <div class="mhead"><div class="logo">${DM.Logo ? DM.Logo.mini() : 'DEAD MILES'}</div><div class="kick">${ward ? 'your wardrobe' : creEdit ? 'edit your look' : 'a new survivor'}</div></div>
       ${creEdit ? `<div id="ltabs"><button data-lt="look" class="${ward ? '' : 'on'}">Look</button><button data-lt="wardrobe" class="${ward ? 'on' : ''}">Wardrobe${nn ? `<i class="nbadge">${nn}</i>` : ''}</button></div>` : ''}
@@ -1325,7 +1325,7 @@ const NEXT_VERSION = '0.78.0';
     }; }
     startIdle($('#cPort'), () => creEdit ? (SV.survivor.hands && SV.survivor.hands.k) : D.JOBS[cre.job].hands);
   }
-  function editLook(t) { creEdit = true; creTab = t || 'look'; cre.look = LK.norm(SV.survivor.look); { const pp = ART.playerPic(SV.survivor); cre.pic = pp === 'chibi' || !pp ? 'drawn' : pp; } renderCreate(); $('#menu').scrollTo(0, 0); }
+  function editLook(t) { creEdit = true; creTab = t || 'look'; cre.look = LK.norm(SV.survivor.look); cre.pic = ART.playerPic(SV.survivor) || 'drawn'; renderCreate(); $('#menu').scrollTo(0, 0); }
 
   // ---- wardrobe: one grid per slot, locked ones as silhouettes with a hint; taps wear/unwear right away
   let creTab = 'look', wardSlot = 'hat';
@@ -1362,7 +1362,7 @@ const NEXT_VERSION = '0.78.0';
   function drawPortrait(c, weapon, sc = .7) {
     const dpr = c.width / c.clientWidth || 2, x = c.getContext('2d');
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
-    { const im = SV && SV.survivor && ART.playerImg(SV.survivor); if (im) { const h = c.height * .94 * (im.picScale || 1), w = im.width * h / im.height; x.drawImage(im, (c.width - w) / 2, c.height - h + (im.footPad || 0) * h, w, h); return; } }   // 0.72
+    { const pn = SV && SV.survivor && ART.playerPic(SV.survivor), im = pn && ART.img(pn); if (im) { const h = c.height * .94, w = im.width * h / im.height; x.drawImage(im, (c.width - w) / 2, c.height - h, w, h); return; } }   // 0.72
     x.fillStyle = 'rgba(8,6,22,.4)'; x.beginPath(); x.ellipse(c.width / 2, c.height * .9, c.width * .28, c.width * .08, 0, 0, 6.3); x.fill();
     const wk = weapon && D.ITEMS[weapon] ? D.ITEMS[weapon].w : weapon;
     ART.drawRig(x, 'survivor', c.width / 2 - 4, c.height * .9, sc * c.height / 260, false, { weapon: wk || 'fists' });
@@ -2437,7 +2437,7 @@ const NEXT_VERSION = '0.78.0';
     // 0.42.1 (owner: "some of my friends still have their name as Survivor"): a character still on the default name takes
     // the account's name (what they typed when they signed up), so friends see who they are
     if ((!s.name || s.name === 'Survivor') && NET.name && NET.name !== 'Survivor') { s.name = String(NET.name).slice(0, 24); Game.save(); }
-    try { NET.publish({ name: s.name, level: D.survLvl(s.xp), job: s.job, scav: Math.round(s.xp), looted: SV.stats.runs, kills: SV.stats.kills, extra: { look: s.look, pic: s.pic || (ART.playerPic(s) === 'chibi' ? 'drawn' : ART.playerPic(s)), trader: traderLevel(), quests: SV.trader.completed, secrets: SV.stats.secrets, cosmetics: Object.keys(s.wardrobe.own).length, wk: DM.Social ? DM.Social.myWeek() : undefined, wkx: DM.Friends ? DM.Friends.wkx() : undefined } }); } catch (e) { /* offline */ }
+    try { NET.publish({ name: s.name, level: D.survLvl(s.xp), job: s.job, scav: Math.round(s.xp), looted: SV.stats.runs, kills: SV.stats.kills, extra: { look: s.look, pic: s.pic || ART.playerPic(s) || 'drawn', trader: traderLevel(), quests: SV.trader.completed, secrets: SV.stats.secrets, cosmetics: Object.keys(s.wardrobe.own).length, wk: DM.Social ? DM.Social.myWeek() : undefined, wkx: DM.Friends ? DM.Friends.wkx() : undefined } }); } catch (e) { /* offline */ }
   }
   Game.onLevel = () => publish();
   // a newer release on the site: save, then reload once (no loop: one try per version per tab session)
