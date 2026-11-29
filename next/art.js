@@ -19,7 +19,7 @@ const ART = (() => {
   // same lines in the same order, `mid` lines earlier.
   const RIGS = {
     survivor: {
-      src: S.survivor, oshift: 'translate(2.4 -.7)',   // 0.72: a thinner sticker edge (was 3.6 -1)
+      src: S.survivor, oshift: 'translate(.7 -.25)',   // 0.76: thinner again, closer to the SpriteCook pictures (0.72: 2.4 -.7, was 3.6 -1)
       parts: [
         { name: 'legB', lines: [70, 75], pivot: [-8, -54] },
         { name: 'legF', lines: [71, 72, 73, 74, 76], pivot: [6, -54] },
@@ -45,7 +45,7 @@ const ART = (() => {
   // 0.71 (owner: soft kawaii chibi style - "restyle the in-house characters to match, for free"): bigger heads and eyes,
   // warm brown lines instead of the ink blue-black. Applied when a rig is built, on top of whatever look was chosen
   // (head size and eye style stay the player's own choice; this multiplies them).
-  const CHIBI = { head: 1.15, eyes: 1.25, line: '#4a2e2a', dark: '#221a1e', zHead: 1.15, lineW: .68 };
+  const CHIBI = { head: 1.15, eyes: 1.25, line: '#4a2e2a', dark: '#221a1e', zHead: 1.15, lineW: .68, pHead: 1.3, pLineW: .52, pLine: '#6a4438' };   // 0.76: p* = the player, restyled toward SpriteCook
   function rng(a, b) { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; }
 
   function svgURL(body, vb, w, h) {
@@ -73,7 +73,21 @@ const ART = (() => {
     if (key === 'zombie' && !recolor) recolor = { '#93a86c': '#a9c8a2', '#6c8050': '#86a47e', '#4d5c3c': '#66805e', '#6e5f98': '#a294c8', '#4a3c70': '#7a6aa4' };   // 0.72: the walker in SpriteCook's mint and lavender
     if (key === 'survivor') {
       const hi = L.findIndex(l => /translate\(2 -122\) scale\([\d.]+\)/.test(l));
-      if (hi > 0) L[hi] = L[hi].replace(/scale\(([\d.]+)\)/, (m, v) => `scale(${(+v * CHIBI.head).toFixed(3)})`);
+      if (hi > 0) L[hi] = L[hi].replace(/scale\(([\d.]+)\)/, (m, v) => `scale(${(+v * CHIBI.pHead).toFixed(3)})`);
+      // 0.76 (owner: "change the looks to be a bit similar to the new animations"): SpriteCook-style eyes - a warm brown
+      // iris with a glow at the bottom and a dark pupil (any eye colour keeps its colour), bigger sparkles, a real smile
+      for (let i = 0; i < L.length; i++) {
+        L[i] = L[i].replace(/<ellipse cx="([\d.-]+)" cy="([\d.-]+)" rx="([\d.]+)" ry="([\d.]+)" fill="([^"]+)"\s*\/>/g, (m, cx, cy, rx, ry, f) => {
+          cx = +cx; cy = +cy; rx = +rx; ry = +ry;
+          if (f === 'none' || ry < 4 || ry > 9 || cx < -2 || cx > 28 || cy < -146 || cy > -132) return m;
+          const iris = f === '#11142f' ? '#6b3f2a' : f;
+          return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${iris}" stroke="#11142f" stroke-width="1.1"/>`
+            + `<ellipse cx="${cx}" cy="${(cy + ry * .42).toFixed(2)}" rx="${(rx * .72).toFixed(2)}" ry="${(ry * .38).toFixed(2)}" fill="#e2a66c" opacity=".55"/>`
+            + `<ellipse cx="${cx}" cy="${(cy - ry * .05).toFixed(2)}" rx="${(rx * .52).toFixed(2)}" ry="${(ry * .55).toFixed(2)}" fill="#24130e"/>`;
+        });
+        L[i] = L[i].replace(/<circle cx="([\d.-]+)" cy="([\d.-]+)" r="([\d.]+)" fill="#ffffff"\s*\/>/g, (m, cx, cy, r) => +cy < -132 && +cy > -146 ? `<circle cx="${cx}" cy="${cy}" r="${(+r * 1.12).toFixed(2)}" fill="#ffffff"/>` : m);
+        L[i] = L[i].split('M11.2,-127 Q13.6,-127.9 16,-126.8').join('M10.8,-127.6 Q13.6,-124.4 16.4,-127.4');
+      }
       if (L[103] != null) L[103] = L[103] + '<ellipse cx="0" cy="-130.5" rx="3.6" ry="2.2" fill="#f49aa8" opacity=".42"/><ellipse cx="25.5" cy="-130" rx="3.8" ry="2.4" fill="#f49aa8" opacity=".38"/>';   // 0.72 rosy cheeks
       if (L[97] != null && L[100] != null) { L[97] = `<g transform="translate(12.7 -139) scale(${CHIBI.eyes}) translate(-12.7 139)">` + L[97]; L[100] = L[100] + '</g>'; }
     }
@@ -89,8 +103,8 @@ const ART = (() => {
       let colour = lines.map(i => L[i]).join('\n');
       colour = colour.replace(/<\/g><\/g><\/g>\s*$/, '');
       if (recolor) for (const a in recolor) colour = colour.split(a).join(recolor[a]);
-      colour = colour.split('stroke="#11142f"').join(`stroke="${CHIBI.line}"`).split('fill="#11142f"').join(`fill="${CHIBI.dark}"`);   // 0.71 warm lines
-      colour = colour.replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${(+w * CHIBI.lineW).toFixed(2)}"`);   // 0.71 thinner lines
+      colour = colour.split('stroke="#11142f"').join(`stroke="${key === 'survivor' ? CHIBI.pLine : CHIBI.line}"`).split('fill="#11142f"').join(`fill="${CHIBI.dark}"`);   // 0.71 warm lines
+      colour = colour.replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${(+w * (key === 'survivor' ? CHIBI.pLineW : CHIBI.lineW)).toFixed(2)}"`);   // 0.71 thinner lines (0.76: the player thinner still)
       // cream sticker copy: same shapes, every non-none fill/stroke turned cream
       let outline = colour.replace(/(fill|stroke)="(?!none)[^"]*"/g, '$1="#f6e3bb"');
       // the last colour line may carry the closing tags of the whole group

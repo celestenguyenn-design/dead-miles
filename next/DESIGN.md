@@ -1498,3 +1498,9 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
 - 0.75.1 (owner: "make sure the collectibles work and actually go home"): tested end to end - a collectible and a card pack
   in a desk, backpack full 16/16, Take all, go down, back home: both filed (collection 1, packs 1), nothing in the bag.
   The loot sheet now tags them "🏠 goes home" instead of Collectible / Sell, so it is visible in the run.
+- 0.76.0 (owner: "change the looks to be a bit similar to the new animations ... the game's character is the only thing
+  that looks off"): the drawn player rig (key 'survivor' in art.js buildRig - player, friends' portraits, raiders, card
+  survivors) restyled toward the SpriteCook pictures, keeping every look option and cosmetic: head x1.3 (CHIBI.pHead, was
+  1.15), lines x.52 in a softer brown #6a4438, the cream sticker edge almost gone (oshift .7 -.25), eyes as a brown iris
+  with a warm glow, a dark pupil and slightly bigger sparkles (a chosen eye colour keeps its colour), and the default
+  "Smile" mouth actually curves up.
