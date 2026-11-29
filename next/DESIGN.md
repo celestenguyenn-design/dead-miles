@@ -1576,3 +1576,6 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   centres it on the head (x 176), caps its width at 236 and sits its bottom edge on the forehead (HAT_BRIM 172) - the
   old drawings leaned right because the old figure faced sideways. The halo and the antlers (which carry a red nose)
   keep the plain head mapping.
+- 0.81.6 (owner: "the baseball cap and santa hat are drawn terribly ... not sitting on the head"): doll.js FRONT - the
+  side-on hats (cap, Santa hat, elf hat, warden's cap) get front-facing drawings in doll coordinates, sat over the
+  forehead so the brim / fur band covers the hairline.

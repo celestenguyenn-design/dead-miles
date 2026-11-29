@@ -64,10 +64,30 @@
   };
   const MOUTH = { bandana: 1, mustache: 1, gasmask: 1 }, HALO = { halo: 1 }, HAT_BRIM = 172;   // y of a hat's bottom edge: the forehead
   const BOTH = { batwings: 1, cape: 1 };
+  // 0.81.6 (owner: "the baseball cap and santa hat are drawn terribly"): hats that were drawn side-on get front-facing
+  // drawings here, in doll coordinates (head centre x 176, forehead y 172, head about 190 wide)
+  const SP = (d, f, w = 3.2) => `<path d="${d}" fill="${f}" stroke="${DOLL_INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const FRONT = {
+    cap: () => SP('M84,170 Q82,92 176,86 Q270,92 268,170 Z', '#d0514f') + SP('M176,88 L176,168', 'none', 2.2) + SP('M120,98 Q112,130 112,168 M232,98 Q240,130 240,168', 'none', 2)
+      + SP('M84,164 Q176,150 268,164 Q290,170 278,186 Q176,204 74,186 Q62,170 84,164 Z', '#a83a38') + `<circle cx="176" cy="88" r="7" fill="#a83a38" stroke="${DOLL_INK}" stroke-width="2.4"/>`
+      + SP('M150,118 L202,118 L202,146 L150,146 Z', '#f6e3bb', 2.2),
+    santa: () => SP('M88,166 Q92,96 168,78 Q240,64 278,104 Q306,136 312,184 Q296,170 282,150 Q262,118 236,108 Q260,140 266,166 Z', '#d9483a')
+      + SP('M236,108 Q258,124 270,150', 'none', 2.2) + SP('M80,150 Q176,136 272,150 Q282,166 272,184 Q176,170 80,184 Q70,166 80,150 Z', '#f6f0e6')
+      + `<circle cx="312" cy="190" r="19" fill="#f6f0e6" stroke="${DOLL_INK}" stroke-width="3.2"/>` + SP('M104,158 q6,-4 12,0 M150,154 q6,-4 12,0 M196,154 q6,-4 12,0 M242,158 q6,-4 12,0', 'none', 1.6),
+    elfhat: () => SP('M88,168 Q96,96 170,80 Q236,68 262,110 Q290,150 322,150 Q300,170 270,166 Q250,140 232,118 Q254,146 264,168 Z', '#3f8a4a')
+      + SP('M80,154 Q176,140 272,154 Q280,168 272,184 Q176,170 80,184 Q72,168 80,154 Z', '#d9483a') + `<circle cx="326" cy="152" r="13" fill="#e0b94a" stroke="${DOLL_INK}" stroke-width="3"/>`,
+    wardencap: () => SP('M92,150 Q86,96 176,90 Q266,96 260,150 Z', '#2c3462') + SP('M86,146 L266,146 L268,166 L84,166 Z', '#1d2448')
+      + SP('M84,162 Q176,150 268,162 Q284,172 270,186 Q176,200 82,186 Q68,172 84,162 Z', '#151a33') + SP('M162,112 L176,102 L190,112 L186,132 L166,132 Z', '#e0b94b', 2.4),
+  };
   const COSIMG = {};
   function cosImg(k, slot) {
     const id = k + '|' + slot; let e = COSIMG[id]; if (e) return e.ok ? e.im : e.bad ? false : null;
     e = COSIMG[id] = { ok: false, im: new Image() };
+    if (slot === 'hat' && FRONT[k]) {   // drawn front-facing for the painted characters
+      e.im.onload = () => { e.ok = true; }; e.im.onerror = () => { e.bad = 1; };
+      e.im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${DL.meta.w} ${DL.meta.h}" width="${DL.meta.w}" height="${DL.meta.h}">${FRONT[k]()}</svg>`);
+      return null;
+    }
     const C = L.COS[k]; let g = ''; try { g = C && C.svg ? C.svg() : ''; } catch (er) { g = ''; }
     if (!g) { e.bad = 1; return false; }
     g = g.split('#11142f').join(DOLL_INK).replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${(+w * .7).toFixed(2)}"`);
