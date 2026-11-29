@@ -1543,3 +1543,11 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   and feet. ART.drawPic walks: below 74% of the picture the legs split in two and lift / swing in turn with the pose's
   legF / legB (the same numbers that drive the drawn rigs), the body bobs on top with a 7% overlap - for the player,
   other players, crew and zombies; the Home scene uses it too.
+- 0.81.0 (owner: "the travelling merchant idea but she has to cost a lot and she should have stuff in there for everything
+  like war tributes ... maybe trade her materials for something. We have infinite lockpicks that I feel like are useless"):
+  merchant.js - the Wanderer (img/wanderer.webp) turns up every 25,000 steps walked (first after 10,000) and stays
+  36 hours; a Home tile (first while she is here). 6 random offers a visit, each once: tribute marks 3/900, capsule tokens
+  2/450, card packs 2/500, a blueprint 550, a wardrobe piece 800, reinforced pack 1,100, pump shotgun 1,500, crossbow
+  1,300, repair kits 3/400, nail bombs 3/450, medkits 3/380 caps. Trades, each up to 3 times a visit: 25 lockpicks ->
+  1 token, 40 lockpicks -> 1 mark, 30 scrap + 10 tape -> blueprint, 15 batteries -> 1 mark, 6 brass keys -> 2 tokens,
+  25 cloth + 20 wood -> card pack, 60 nails + 10 scrap -> 2 repair kits. Save: SV.merch.
