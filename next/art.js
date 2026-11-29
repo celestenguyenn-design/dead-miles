@@ -1478,17 +1478,15 @@ const ART = (() => {
     ctx.save(); ctx.translate(x, y); if (pose.rot) ctx.rotate(pose.rot);
     ctx.transform(1, 0, (flip ? 1 : -1) * lean, 1, 0, 0); if (flip) ctx.scale(-1, 1);
     if (pose.alpha != null) ctx.globalAlpha *= pose.alpha;
-    // 0.80 (owner: "the walking animation is really bad, it's like a monopoly piece"): a stepping walk. The lower legs are
-    // split down the middle and each lifts and swings in turn with the pose's leg swing (legF / legB, the same numbers
-    // that drive the drawn rigs); the body bobs on top and overlaps the legs, so no seam shows.
-    const lf = (pp.legF && pp.legF.r) || 0, lb = (pp.legB && pp.legB.r) || 0, stepA = Math.abs(lf) + Math.abs(lb);
-    if (stepA > .02 && !(pose.alpha < .99)) {
-      const sp = .74, ov = .07, top = -h + 2 * scale + pad, sy0 = im.height * sp, half = im.width / 2, lh = h * (1 - sp);
-      const lift = k => Math.max(0, k) * h * .11, sw = k => k * w * .1;
-      ctx.drawImage(im, 0, sy0, half, im.height - sy0, -w / 2 + sw(lf), top + h * sp - lift(lf), w / 2, lh);
-      ctx.drawImage(im, half, sy0, half, im.height - sy0, sw(lb), top + h * sp - lift(lb), w / 2, lh);
-      const bob = Math.min(stepA, .6) * h * .05;   // up as a foot lifts, down as both land
-      ctx.drawImage(im, 0, 0, im.width, im.height * (sp + ov), -w / 2, top - bob, w, h * (sp + ov));
+    // 0.81.1 (owner: "the walking and animations are still wonky ... the legs aren't even coordinated"): splitting a
+    // front-facing picture into two swinging legs could not look right, so a walk is now a chibi waddle on the whole
+    // picture: a hop each step, a tilt to the side of the stepping foot, and a small squash as the feet land.
+    // The step comes from the pose's leg swing (legF / legB), the same numbers that drive the drawn rigs.
+    const lf = (pp.legF && pp.legF.r) || 0, lb = (pp.legB && pp.legB.r) || 0, st = Math.min(1, Math.max(Math.abs(lf), Math.abs(lb)) / .42);
+    if (st > .03) {
+      const hop = st * h * .045, land = 1 - st, tilt = (lf - lb) * .09 * (flip ? -1 : 1);
+      ctx.save(); ctx.rotate(tilt); ctx.scale(1 + land * .035, 1 - land * .035);
+      ctx.drawImage(im, -w / 2, -h + 2 * scale + pad - hop, w, h); ctx.restore();
     } else ctx.drawImage(im, -w / 2, -h + 2 * scale + pad, w, h);
     if (pose.flash > 0) { ctx.globalAlpha *= Math.min(1, pose.flash) * .75; ctx.drawImage(tinted(im, pose.flashRed ? '#ff4a3a' : '#ffffff'), -w / 2, -h + 2 * scale + pad, w, h); }
     ctx.restore();

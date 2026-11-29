@@ -16,7 +16,7 @@ var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform
 })();
 /* Bump with every release: also next/version.txt and the ?v= on the scripts in next/index.html. Phones that see a
    newer version.txt save and reload once, so friends do not wait out the GitHub Pages cache. */
-const NEXT_VERSION = '0.81.0';
+const NEXT_VERSION = '0.81.1';
 /* Dead Miles (next) - meta game: save, character creation, steps -> scouted houses, home screen, pack/stash.
    Steps arrive through ONE function: DM.addSteps(n, src) with src 'phone' | 'typed' | 'walk'.
    DM.onlineState is reserved for the account panel (net.js, written separately). */
@@ -1201,7 +1201,7 @@ const NEXT_VERSION = '0.81.0';
     if (gIm) {   // 0.72: the SpriteCook girl, bobbing along (a hop per step) instead of the drawn rig
       // 0.80: drawn with ART.drawPic so she takes real steps (the legs swing in turn) instead of sliding with a hop
       const bob = walking ? 0 : Math.sin(now * 2.4) * .8;
-      ART.drawPic(x, gIm, cx, fy - bob, H * .82 / 210, false, { sy: walking ? 1 : breathe, rot: walking ? Math.sin(ph * .5) * .03 : 0, parts: walking ? { legF: { r: -s * .42 }, legB: { r: s * .42 } } : {} });
+      ART.drawPic(x, gIm, cx, fy - bob, H * .82 / 210, false, { sy: walking ? 1 : breathe, rot: 0, parts: walking ? { legF: { r: -s * .42 }, legB: { r: s * .42 } } : {} });
       if (waving) bubble(x, cx + H * .2, fy - H * .8, 'Hi!', Math.min(1, wt * 5, (1.9 - wt) * 5));
     } else if (ART.rigs.survivor) {
       const sh = SV.survivor.hands, wk = sh && D.ITEMS[sh.k] ? D.ITEMS[sh.k].w : 'fists';

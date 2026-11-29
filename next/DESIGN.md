@@ -1551,3 +1551,7 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   1,300, repair kits 3/400, nail bombs 3/450, medkits 3/380 caps. Trades, each up to 3 times a visit: 25 lockpicks ->
   1 token, 40 lockpicks -> 1 mark, 30 scrap + 10 tape -> blueprint, 15 batteries -> 1 mark, 6 brass keys -> 2 tokens,
   25 cloth + 20 wood -> card pack, 60 nails + 10 scrap -> 2 repair kits. Save: SV.merch.
+- 0.81.1 (owner: "the walking and animations are still wonky ... even on the home page the legs aren't coordinated"):
+  ART.drawPic no longer splits the legs. A walking picture is a chibi waddle: a hop each step (4.5% of its height), a tilt
+  toward the stepping side ((legF - legB) x .09 rad) and a small squash when the feet land. The Home scene's extra sway
+  is gone. Real walk frames would need new art per character (or SpriteCook animation credits).
