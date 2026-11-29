@@ -1572,3 +1572,7 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   (COS_T; mouth items and the halo have their own); back items sit behind the body, wings and capes on both sides.
   Outfits keep the nearest painted top in the outfit's colour (0.81.2). A painted picture (build.py cos/) still wins
   if one is ever added. gen_cos.py stays for later: the Gemini key works but image models need billing (free tier 0).
+- 0.81.5 (owner: "the hats aren't even on the head"): doll.js draws each hat big on a scratch canvas, measures it, then
+  centres it on the head (x 176), caps its width at 236 and sits its bottom edge on the forehead (HAT_BRIM 172) - the
+  old drawings leaned right because the old figure faced sideways. The halo and the antlers (which carry a red nose)
+  keep the plain head mapping.

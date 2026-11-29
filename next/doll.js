@@ -62,7 +62,7 @@
     back: 'translate(250 420) scale(3.3) translate(38 92)',
     mouth: 'translate(176 250) scale(4.2) translate(-12.7 127)',
   };
-  const MOUTH = { bandana: 1, mustache: 1, gasmask: 1 }, HALO = { halo: 1 };
+  const MOUTH = { bandana: 1, mustache: 1, gasmask: 1 }, HALO = { halo: 1 }, HAT_BRIM = 172;   // y of a hat's bottom edge: the forehead
   const BOTH = { batwings: 1, cape: 1 };
   const COSIMG = {};
   function cosImg(k, slot) {
@@ -74,6 +74,23 @@
     const M = DL.meta, t = slot === 'face' && MOUTH[k] ? COS_T.mouth : slot === 'hat' && HALO[k] ? COS_T.hat.replace('translate(176 180)', 'translate(176 205)') : COS_T[slot];
     let body = `<g transform="${t}">${g}</g>`;
     if (slot === 'back' && BOTH[k]) body += `<g transform="translate(352 0) scale(-1 1)"><g transform="${t}">${g}</g></g>`;   // mirrored about the body's centre (x 176)
+    // 0.81.5 (owner: "the hats aren't even on the head"): a hat is drawn big on a scratch canvas, measured, then centred
+    // on the head and sat with its bottom on the forehead (the old drawings lean right: the old figure faced sideways)
+    if (slot === 'hat' && !HALO[k] && k !== 'antlers') {   // antlers carry a red nose: keep the head mapping
+      const SW = 700, SH = 560, src = new Image();
+      src.onload = () => {
+        const t0 = document.createElement('canvas'); t0.width = SW; t0.height = SH; const c0 = t0.getContext('2d'); c0.drawImage(src, 0, 0);
+        const d = c0.getImageData(0, 0, SW, SH).data; let x0 = SW, x1 = -1, y0 = SH, y1 = -1;
+        for (let y = 0; y < SH; y += 2) for (let xx = 0; xx < SW; xx += 2) if (d[(y * SW + xx) * 4 + 3] > 40) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        const out = document.createElement('canvas'); out.width = M.w; out.height = M.h;
+        if (x1 > x0) { const bw = x1 - x0, bh = y1 - y0, k2 = Math.min(1, 236 / bw), w2 = bw * k2, h2 = bh * k2;
+          out.getContext('2d').drawImage(t0, x0, y0, bw, bh, 176 - w2 / 2, HAT_BRIM - h2, w2, h2); }
+        e.im = out; e.ok = true;
+      };
+      src.onerror = () => { e.bad = 1; };
+      src.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${SW} ${SH}" width="${SW}" height="${SH}"><g transform="translate(350 440) scale(3.7) translate(-0.5 147.5)">${g}</g></svg>`);
+      return null;
+    }
     e.im.onload = () => { e.ok = true; }; e.im.onerror = () => { e.bad = 1; };
     e.im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${M.w} ${M.h}" width="${M.w}" height="${M.h}">${body}</svg>`);
     return null;
