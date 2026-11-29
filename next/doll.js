@@ -8,7 +8,7 @@
 'use strict';
 (() => {
   if (typeof ART === 'undefined') return;
-  const L = ART.LOOK, V = '2';
+  const L = ART.LOOK, V = '3';
   const DL = ART.dollKit = { meta: null };
   fetch('img/doll/doll.json?v=' + V).then(r => r.json()).then(m => { DL.meta = m; }).catch(() => { });
   const SHEETS = {};
@@ -30,7 +30,32 @@
   // 0.81.2 (owner: "Isabel has on the biker jacket but it doesn't show up with this new look"): a wardrobe outfit puts
   // on the nearest painted top in the outfit's own colour (L.COS[k].col)
   const OUTFIT_TOP = { leather: 'bomber', denim: 'bomber', varsity: 'bomber', trench: 'bomber', raincoat: 'puffer', puffer: 'puffer',
-    tracksuit: 'track', flannel: 'shirt', hawaiian: 'shirt', labcoat: 'shirt', tux: 'shirt', overalls: 'shirt', sweater: 'sweater', pajamas: 'longsleeve', apron: 'tank' };
+    tracksuit: 'track', flannel: 'shirt', hawaiian: 'shirt', labcoat: 'shirt', tux: 'shirt', overalls: 'tank', sweater: 'sweater', pajamas: 'longsleeve', apron: 'shirt' };
+  // 0.81.7 (owner: "we need everything that's already in the capsules and people's wardrobes working"): each outfit also
+  // gets its own details drawn over the painted top (doll coordinates: torso x 110-242, shoulders y 300, hem y 460,
+  // sleeves out to x 78 / 270). 'pat' = a pattern clipped to the garment; 'over' = drawn on top as is.
+  const OUTFIT_COL = { apron: '#7a2a3a', overalls: '#f4efe6', tux: '#f4efe6', labcoat: '#cfe0f0' };
+  const P2 = (d, f, w = 2.6, extra = '') => { const m = /stroke="([^"]+)"/.exec(extra), sc = m ? m[1] : '#5a3a32'; extra = extra.replace(/stroke="[^"]+"/, '');
+    return `<path d="${d}" fill="${f}" stroke="${sc}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${extra}/>`; };
+  const dots = (cols, r, step, seed) => { let o = ''; for (let y = 300; y < 470; y += step) for (let x = 70; x < 285; x += step) { const h = (x * 31 + y * 17 + seed) % 97; o += `<circle cx="${x + (h % 9) - 4}" cy="${y + (h % 7) - 3}" r="${r}" fill="${cols[h % cols.length]}"/>`; } return o; };
+  const OUTFIT_FX = {
+    denim: { over: () => P2('M128,318 L158,318 L158,338 L128,338 Z M194,318 L224,318 L224,338 L194,338 Z', '#4a6aa8', 2.2) + P2('M120,300 L120,458 M232,300 L232,458', 'none', 1.6, 'stroke-dasharray="4 4" opacity=".7"') },
+    varsity: { pat: () => `<rect x="60" y="290" width="58" height="190" fill="#efe6d2"/><rect x="234" y="290" width="58" height="190" fill="#efe6d2"/>`, over: () => P2('M152,330 l8,-16 8,16 -18,-10 h20 z', '#efe6d2', 2) },
+    leather: { over: () => P2('M150,300 L134,350 L150,350 Z M202,300 L218,350 L202,350 Z', '#26222f', 2.4) + P2('M166,318 L150,450', 'none', 3, 'stroke="#c9cedf"') + P2('M118,448 L234,448 L234,462 L118,462 Z', '#26222f', 2.4) + `<rect x="168" y="447" width="16" height="16" rx="2" fill="none" stroke="#c9cedf" stroke-width="3"/>` },
+    apron: { over: () => P2('M138,316 L214,316 L222,520 Q176,530 130,520 Z', '#e9e2cf', 2.6) + P2('M138,316 Q176,290 214,316', 'none', 2.4) + P2('M128,400 L224,400', 'none', 3, 'stroke="#b3aa95"')
+        + `<ellipse cx="160" cy="450" rx="10" ry="7" fill="#9e2b35" opacity=".55"/><ellipse cx="196" cy="480" rx="7" ry="5" fill="#9e2b35" opacity=".45"/>` },
+    tracksuit: { pat: () => `<path d="M84,300 L84,460 M94,300 L94,460 M258,300 L258,460 M268,300 L268,460" stroke="#f4efe6" stroke-width="5"/>` },
+    hawaiian: { pat: () => dots(['#f4efe6', '#f07aa8', '#ffe27a'], 6, 26, 7) },
+    pajamas: { pat: () => dots(['#ffffff'], 3.2, 22, 3) },
+    overalls: { over: () => P2('M134,372 L218,372 L222,470 L130,470 Z', '#4a6aa8', 2.6) + P2('M138,374 L128,300 M214,374 L224,300', 'none', 7, 'stroke="#4a6aa8"') + P2('M158,392 L194,392 L194,420 L158,420 Z', '#36508a', 2)
+        + `<circle cx="138" cy="378" r="4" fill="#e0b94a"/><circle cx="214" cy="378" r="4" fill="#e0b94a"/>` },
+    trench: { over: () => P2('M118,420 L234,420 L234,434 L118,434 Z', '#94743e', 2.4) + P2('M150,300 L136,360 L160,352 Z M202,300 L216,360 L192,352 Z', '#b8945a', 2.2) + [342, 372, 402].map(y => `<circle cx="164" cy="${y}" r="3.5" fill="#5a3a32"/><circle cx="188" cy="${y}" r="3.5" fill="#5a3a32"/>`).join('') },
+    labcoat: { over: () => P2('M112,306 L150,306 L146,520 L112,520 Z M240,306 L202,306 L206,520 L240,520 Z', '#eef0f6', 2.6) + P2('M210,380 L232,380 L232,404 L210,404 Z', 'none', 2) + P2('M216,370 L216,392', 'none', 3, 'stroke="#3a6ab8"') },
+    tux: { over: () => P2('M112,306 L162,306 L170,470 L112,470 Z M240,306 L190,306 L182,470 L240,470 Z', '#26242f', 2.6) + P2('M164,318 L176,326 L164,334 Z M188,318 L176,326 L188,334 Z', '#17161e', 2) + `<circle cx="176" cy="326" r="4" fill="#17161e"/>`
+        + `<circle cx="176" cy="360" r="3" fill="#26242f"/><circle cx="176" cy="390" r="3" fill="#26242f"/>` },
+    flannel: { pat: () => { let o = ''; for (let x = 70; x < 285; x += 22) o += `<rect x="${x}" y="290" width="7" height="190" fill="#2a1418" opacity=".55"/>`; for (let y = 296; y < 480; y += 22) o += `<rect x="60" y="${y}" width="240" height="7" fill="#2a1418" opacity=".55"/>`; return o; } },
+    sweater: { pat: () => { let o = `<rect x="60" y="350" width="240" height="34" fill="#f4efe6"/>`; for (let x = 66; x < 300; x += 16) o += `<path d="M${x},366 l8,-10 8,10 -8,10 z" fill="#c94a4a"/>`; return o + dots(['#ffffff'], 2.6, 20, 11).replace(/cy="(3[5-8]\d)"/g, 'cy="-50"'); } },
+  };
   const outfitOf = lk => { const k = lk.cos && lk.cos.outfit; return k && L.COS[k] && L.COS[k].col ? k : null; };
   DL.parts = lk => ({
     hair: lk.dHair || FROM_OLD[lk.hair] || 'bob',
@@ -80,6 +105,10 @@
       + SP('M84,162 Q176,150 268,162 Q284,172 270,186 Q176,200 82,186 Q68,172 84,162 Z', '#151a33') + SP('M162,112 L176,102 L190,112 L186,132 L166,132 Z', '#e0b94b', 2.4),
   };
   const COSIMG = {};
+  const FXIMG = {};
+  function fxImg(id, svgFn) { let e = FXIMG[id]; if (e) return e.ok ? e.im : e.bad ? false : null; e = FXIMG[id] = { ok: false, im: new Image() };
+    e.im.onload = () => { e.ok = true; }; e.im.onerror = () => { e.bad = 1; };
+    e.im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${DL.meta.w} ${DL.meta.h}" width="${DL.meta.w}" height="${DL.meta.h}">${svgFn()}</svg>`); return null; }
   function cosImg(k, slot) {
     const id = k + '|' + slot; let e = COSIMG[id]; if (e) return e.ok ? e.im : e.bad ? false : null;
     e = COSIMG[id] = { ok: false, im: new Image() };
@@ -130,11 +159,22 @@
     const ims = order.map(([, n]) => sheet(n)); if (ims.some(im => !im)) return null;   // still loading
     // the drawn wardrobe pieces for anything without a painted picture (outfits keep the painted top above)
     const drawn = {}; for (const slot of ['back', 'neck', 'face', 'hat']) if (cs[slot] && !has(cs[slot])) { const im = cosImg(cs[slot], slot); if (im === null) return null; if (im) drawn[slot] = im; }
-    const col = { skin: (DL.SKINS[DL.skinOf(lk)] || DL.SKINS[2])[0], eye: (DL.EYES[DL.eyeOf(lk)] || DL.EYES[0])[0], hair: L.hairs[lk.hairC] || L.hairs[0], top: outfitOf(lk) ? L.COS[outfitOf(lk)].col[0] : (L.coats[lk.coat] || L.coats[0])[0], bot: (L.pants[lk.pants] || L.pants[0])[0] };
+    const col = { skin: (DL.SKINS[DL.skinOf(lk)] || DL.SKINS[2])[0], eye: (DL.EYES[DL.eyeOf(lk)] || DL.EYES[0])[0], hair: L.hairs[lk.hairC] || L.hairs[0], top: outfitOf(lk) ? (OUTFIT_COL[outfitOf(lk)] || L.COS[outfitOf(lk)].col[0]) : (L.coats[lk.coat] || L.coats[0])[0], bot: (L.pants[lk.pants] || L.pants[0])[0] };
     c = document.createElement('canvas'); c.width = M.w; c.height = M.h; const x = c.getContext('2d');
+    // outfit details (drawn like the hats; patterns clipped to the top's own shape)
+    const ok2 = outfitOf(lk), fx = ok2 && !ow ? OUTFIT_FX[ok2] : null, fxIm = {};
+    if (fx) for (const kind of ['pat', 'over']) if (fx[kind]) { const im = fxImg(ok2 + '|' + kind, fx[kind]); if (im === null) return null; if (im) fxIm[kind] = im; }
     if (drawn.back) x.drawImage(drawn.back, 0, 0);   // behind the body
     order.forEach(([kind, n], j) => {
       const roles = M.files[n], im = ims[j]; roles.forEach((r, i) => drawPanel(x, im, i, roles.length, r === 'fixed' ? null : col[r]));
+      if (kind === 'top' || (kind === 'body' && P.top === 'tank')) {
+        if (fxIm.pat) {   // the pattern, kept inside the top's colour panel
+          const ri = roles.indexOf('top'), pw = im.width / roles.length, t = document.createElement('canvas'); t.width = M.w; t.height = M.h; const tc = t.getContext('2d');
+          tc.drawImage(fxIm.pat, 0, 0); tc.globalCompositeOperation = 'destination-in'; if (ri >= 0) tc.drawImage(im, ri * pw, 0, pw, im.height, 0, 0, pw, im.height);
+          x.drawImage(t, 0, 0);
+        }
+        if (fxIm.over) x.drawImage(fxIm.over, 0, 0);
+      }
       if (kind === 'hair') { if (drawn.neck) x.drawImage(drawn.neck, 0, 0); if (drawn.face) x.drawImage(drawn.face, 0, 0); if (drawn.hat) x.drawImage(drawn.hat, 0, 0); }
     });
     c.picScale = M.h / (M.feet - M.top); c.footPad = (M.h - M.feet) / M.h; c.topPad = M.top / M.h;

@@ -1579,3 +1579,10 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
 - 0.81.6 (owner: "the baseball cap and santa hat are drawn terribly ... not sitting on the head"): doll.js FRONT - the
   side-on hats (cap, Santa hat, elf hat, warden's cap) get front-facing drawings in doll coordinates, sat over the
   forehead so the brim / fur band covers the hairline.
+- 0.81.7 (owner: "we need everything that's already in the capsules and people's wardrobes working"): every outfit has
+  its own look on the painted characters - doll.js OUTFIT_FX draws each outfit's details over the nearest painted top
+  ('pat' patterns clipped to the top's colour panel: varsity sleeves, track stripes, Hawaiian flowers, pajama stars,
+  flannel plaid, sweater band; 'over' pieces on top: apron, overall bib, biker zip + belt, trench belt + buttons, lab
+  coat, tux jacket + bow tie, denim pockets). OUTFIT_COL gives the shirt under apron / overalls / tux / lab coat its
+  colour. build.py clips every top at the hips (rows < 1100): no more dark stains on the legs. Hats (27), face (9),
+  neck (8) and back (11) items all draw too, so all 70 wardrobe pieces show.

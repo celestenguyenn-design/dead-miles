@@ -132,7 +132,8 @@ REG = {}
 for n in TOPS:
     a, e = register(load('tops/' + n + '.webp'), BALD, LEGS, key='tops/' + n); REG[n] = a
     if n == 'tank': continue
-    d = np.abs(a - TANK).sum(2); m = clean((d > 60) & (ROWS >= NECK - 10) & (ROWS < 1300))
+    # 0.81.7: no top reaches below the hips (they bled dark stains onto the legs); the hood may rise behind the head
+    d = np.abs(a - TANK).sum(2); m = clean((d > 60) & (ROWS >= NECK - 10) & (ROWS < 1100))
     m = ndimage.binary_dilation(m, iterations=2) & fg(a)
     f, sk, p = kind_masks(a, m, cloth)
     save('top_' + n, a, m.astype(float), [('fixed', f), ('skin', sk), ('top', p)])
