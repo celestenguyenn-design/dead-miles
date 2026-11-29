@@ -1555,3 +1555,8 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   ART.drawPic no longer splits the legs. A walking picture is a chibi waddle: a hop each step (4.5% of its height), a tilt
   toward the stepping side ((legF - legB) x .09 rad) and a small squash when the feet land. The Home scene's extra sway
   is gone. Real walk frames would need new art per character (or SpriteCook animation credits).
+- 0.81.2 (owner: "Isabel says she has on the biker jacket but it doesn't show up with this new look"): doll.js - a wardrobe
+  outfit (look.cos.outfit) puts on the nearest painted top in the outfit's own colour (OUTFIT_TOP: leather / denim /
+  varsity / trench -> bomber, raincoat / puffer -> puffer, tracksuit -> track, flannel / hawaiian / labcoat / tux /
+  overalls -> shirt, sweater -> sweater, pajamas -> long sleeve, apron -> tank). Hats, glasses, neck and back pieces
+  still do not show on the painted characters.

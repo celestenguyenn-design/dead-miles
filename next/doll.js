@@ -27,9 +27,14 @@
   DL.eyeOf = lk => lk.dEye != null ? +lk.dEye : 0;
   // an old look (before the creator) gets the nearest painted hairstyle
   const FROM_OLD = ['bob', 'longstraight', 'spacebuns', 'buzz', 'curlymop', 'buzz', 'ponytail', 'spiky', 'afro', 'sidebangs', 'braids', 'spiky', 'pigtails', 'sidebangs'];
+  // 0.81.2 (owner: "Isabel has on the biker jacket but it doesn't show up with this new look"): a wardrobe outfit puts
+  // on the nearest painted top in the outfit's own colour (L.COS[k].col)
+  const OUTFIT_TOP = { leather: 'bomber', denim: 'bomber', varsity: 'bomber', trench: 'bomber', raincoat: 'puffer', puffer: 'puffer',
+    tracksuit: 'track', flannel: 'shirt', hawaiian: 'shirt', labcoat: 'shirt', tux: 'shirt', overalls: 'shirt', sweater: 'sweater', pajamas: 'longsleeve', apron: 'tank' };
+  const outfitOf = lk => { const k = lk.cos && lk.cos.outfit; return k && L.COS[k] && L.COS[k].col ? k : null; };
   DL.parts = lk => ({
     hair: lk.dHair || FROM_OLD[lk.hair] || 'bob',
-    top: lk.dTop || (lk.hood ? 'hoodie' : 'track'),
+    top: outfitOf(lk) ? (OUTFIT_TOP[outfitOf(lk)] || 'bomber') : lk.dTop || (lk.hood ? 'hoodie' : 'track'),
     bot: lk.dBot || (lk.body === 'm' ? 'jeans' : 'leggings'),
   });
   // panel i of a sheet, tinted (role 'fixed' is drawn as is)
@@ -48,11 +53,11 @@
   ART.doll = function (look) {
     const M = DL.meta; if (!M || !look) return null;
     let lk; try { lk = L.norm(look); } catch (e) { return null; }
-    const P = DL.parts(lk), key = [P.hair, P.top, P.bot, DL.skinOf(lk), DL.eyeOf(lk), lk.hairC, lk.coat, lk.pants].join('|');
+    const P = DL.parts(lk), key = [P.hair, P.top, P.bot, DL.skinOf(lk), DL.eyeOf(lk), lk.hairC, lk.coat, lk.pants, outfitOf(lk) || ''].join('|');
     let c = CACHE.get(key); if (c) return c;
     const order = [['body', 'body'], ['bot', P.bot === 'leggings' ? null : 'bot_' + P.bot], ['top', P.top === 'tank' ? null : 'top_' + P.top], ['hair', 'hair_' + P.hair]].filter(x => x[1]);
     const ims = order.map(([, n]) => sheet(n)); if (ims.some(im => !im)) return null;   // still loading
-    const col = { skin: (DL.SKINS[DL.skinOf(lk)] || DL.SKINS[2])[0], eye: (DL.EYES[DL.eyeOf(lk)] || DL.EYES[0])[0], hair: L.hairs[lk.hairC] || L.hairs[0], top: (L.coats[lk.coat] || L.coats[0])[0], bot: (L.pants[lk.pants] || L.pants[0])[0] };
+    const col = { skin: (DL.SKINS[DL.skinOf(lk)] || DL.SKINS[2])[0], eye: (DL.EYES[DL.eyeOf(lk)] || DL.EYES[0])[0], hair: L.hairs[lk.hairC] || L.hairs[0], top: outfitOf(lk) ? L.COS[outfitOf(lk)].col[0] : (L.coats[lk.coat] || L.coats[0])[0], bot: (L.pants[lk.pants] || L.pants[0])[0] };
     c = document.createElement('canvas'); c.width = M.w; c.height = M.h; const x = c.getContext('2d');
     order.forEach(([, n], j) => { const roles = M.files[n], im = ims[j]; roles.forEach((r, i) => drawPanel(x, im, i, roles.length, r === 'fixed' ? null : col[r])); });
     c.picScale = M.h / (M.feet - M.top); c.footPad = (M.h - M.feet) / M.h; c.topPad = M.top / M.h;
