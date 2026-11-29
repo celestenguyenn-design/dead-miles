@@ -16,7 +16,7 @@ var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform
 })();
 /* Bump with every release: also next/version.txt and the ?v= on the scripts in next/index.html. Phones that see a
    newer version.txt save and reload once, so friends do not wait out the GitHub Pages cache. */
-const NEXT_VERSION = '0.77.0';
+const NEXT_VERSION = '0.77.1';
 /* Dead Miles (next) - meta game: save, character creation, steps -> scouted houses, home screen, pack/stash.
    Steps arrive through ONE function: DM.addSteps(n, src) with src 'phone' | 'typed' | 'walk'.
    DM.onlineState is reserved for the account panel (net.js, written separately). */
@@ -1243,7 +1243,7 @@ const NEXT_VERSION = '0.77.0';
     return `<div class="chips">${names.map((n, i) => { const ok = hasLook(kind, i); return `<button class="chip${lk[key] === i ? ' on' : ''}${ok ? '' : ' locked'}" data-k="${key}" data-v="${i}"${ok ? '' : ' data-lock="1"'}>${ok ? '' : '🔒 '}${n}</button>`; }).join('')}</div>`;
   }
   // 0.77 (owner: "just make a completely new look"): pick a SpriteCook character, or make your own drawn one
-  const PIC_NAMES = { wanderer: 'Wanderer', you: 'Pink', courier: 'Courier', ama: 'Ama', coach: 'Coach', sal: 'Sal', ray: 'Ray', jo: 'Jo', fitz: 'Fitz', mo: 'Mo', lena: 'Lena' };
+  const PIC_NAMES = { wanderer: 'Wanderer', p_runner: 'Runner', you: 'Pink', courier: 'Courier', ama: 'Ama', coach: 'Coach', sal: 'Sal', ray: 'Ray', jo: 'Jo', fitz: 'Fitz', mo: 'Mo', lena: 'Lena' };
   function picRows() {
     return `<div class="lrow"><div class="kick">Character</div><div class="picgrid">${ART.PLAYER_PICS.map(k => `<button class="pick${cre.pic === k ? ' on' : ''}" data-pic="${k}"><img src="img/${k}.webp" alt=""><span>${PIC_NAMES[k] || k}</span></button>`).join('')}
       <button class="pick${cre.pic === 'drawn' ? ' on' : ''}" data-pic="drawn"><b>✏️</b><span>Make your own</span></button></div>

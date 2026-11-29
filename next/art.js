@@ -1444,7 +1444,7 @@ const ART = (() => {
   // 0.77 (owner: "just make a completely new look ... it's ugly"): the player is a SpriteCook picture too, picked in Edit
   // look (survivor.pic). 'drawn' keeps the old customisable figure. No pick yet: the pink look stays the pink girl,
   // everyone else becomes the wanderer.
-  const PLAYER_PICS = ['wanderer', 'you', 'courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo', 'lena'];
+  const PLAYER_PICS = ['wanderer', 'p_runner', 'you', 'courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo', 'lena'];
   let previewPic;   // the look editor's pick while it is open (undefined = none)
   const curS = () => DM.S || (DM.Game && DM.Game.data && DM.Game.data() && DM.Game.data().survivor);
   function playerPic(s) { const p = s && s.pic; if (p === 'drawn') return null; if (p && PLAYER_PICS.includes(p)) return p; return s && pinkGirl(s.look) ? 'you' : 'wanderer'; }
@@ -1479,6 +1479,6 @@ const ART = (() => {
   // the SpriteCook girl stands in for the player only when the chosen look matches her (pink hair + pink hoodie)
   const pinkGirl = lk => !!(lk && lk.hairC === 4 && (lk.coat === 6 || lk.coat === 7));
   ['dot', 'you', 'wince0', 'wince1', 'wince3', 'zombie', 'lena', 'cat0', 'cat1', 'cat2', 'cat3', 'dog0', 'dog1', 'dog2', 'dog3',
-    'runner', 'bloater', 'screamer', 'armored', 'shambler', 'courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo', 'wanderer'].forEach(img);   // 0.74: the house cast (0.77: + the wanderer)
+    'runner', 'bloater', 'screamer', 'armored', 'shambler', 'courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo', 'wanderer', 'p_runner'].forEach(img);   // 0.74: the house cast (0.77: + the wanderer)
   return { img, pinkGirl, playerPic, setPreviewPic, PLAYER_PICS, drawPic, picFor, addIcons, P, LOOK, rigs, buildRig, drawRig, buildIcons, iconURL, rr, blk, line, dot, hash, drawFloorTile, drawWallFace, houseLook, paintRoom, FURN, geo, candle, VB, WEAPON_ART };
 })();

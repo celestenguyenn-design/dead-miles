@@ -1514,3 +1514,5 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   WEAPON_ART, swinging as posed). Edit look / new survivor: a "Character" grid of the pictures + "Make your own" (the old
   rows only show for that). Crew never get the player's own picture. Friends see the picked character (publish extra.pic).
   Hats and wardrobe cosmetics only show on a made-your-own character. SpriteCook credits left: 8.
+- 0.77.1: first owner-made player character (ChatGPT, from the style prompt): "Runner" (img/p_runner.webp, cut out of its
+  white background by flood fill). Owner-made player pictures are named p_<name> so they never clash with zombie kinds.
