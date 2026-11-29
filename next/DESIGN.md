@@ -1560,3 +1560,10 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   varsity / trench -> bomber, raincoat / puffer -> puffer, tracksuit -> track, flannel / hawaiian / labcoat / tux /
   overalls -> shirt, sweater -> sweater, pajamas -> long sleeve, apron -> tank). Hats, glasses, neck and back pieces
   still do not show on the painted characters.
+- 0.81.3 (owner: "there's no point having wardrobe changes if it doesn't match the exact wardrobe", "I don't want to prompt
+  everything", picked Gemini): mockups/ui/creator/gen_cos.py asks Gemini (gemini-2.5-flash-image, key = a network secret
+  for generativelanguage.googleapis.com, header x-goog-api-key - never in code) to edit the bald Runner wearing each of the
+  70 wardrobe items -> cos/<key>.png; build.py cuts them into cos_<key> layers (kept in their own colours) and lists them
+  in doll.json "cos"; doll.js draws them in order body, bottoms, top (or the outfit picture), back, neck, hair, face, hat.
+  An item without a picture yet: outfits fall back to the nearest painted top, the rest stay hidden.
+  NEXT SESSION: python3 mockups/ui/creator/gen_cos.py, look at every picture, then build.py, test, bump the version.

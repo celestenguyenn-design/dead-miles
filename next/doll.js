@@ -53,9 +53,14 @@
   ART.doll = function (look) {
     const M = DL.meta; if (!M || !look) return null;
     let lk; try { lk = L.norm(look); } catch (e) { return null; }
-    const P = DL.parts(lk), key = [P.hair, P.top, P.bot, DL.skinOf(lk), DL.eyeOf(lk), lk.hairC, lk.coat, lk.pants, outfitOf(lk) || ''].join('|');
+    const P = DL.parts(lk), key = [P.hair, P.top, P.bot, DL.skinOf(lk), DL.eyeOf(lk), lk.hairC, lk.coat, lk.pants, JSON.stringify(lk.cos || {})].join('|');
     let c = CACHE.get(key); if (c) return c;
-    const order = [['body', 'body'], ['bot', P.bot === 'leggings' ? null : 'bot_' + P.bot], ['top', P.top === 'tank' ? null : 'top_' + P.top], ['hair', 'hair_' + P.hair]].filter(x => x[1]);
+    // 0.81.3: wardrobe pieces that have their painted picture (doll.json cos) are drawn exactly as made; an outfit
+    // picture replaces the top. Without a picture, an outfit falls back to the nearest painted top (OUTFIT_TOP).
+    const has = k => k && M.cos && M.cos.includes(k), cs = lk.cos || {}, ow = has(cs.outfit) ? 'cos_' + cs.outfit : null;
+    const order = [['body', 'body'], ['bot', P.bot === 'leggings' ? null : 'bot_' + P.bot], ['top', ow ? null : P.top === 'tank' ? null : 'top_' + P.top], ['cos', ow],
+      ['cos', has(cs.back) ? 'cos_' + cs.back : null], ['cos', has(cs.neck) ? 'cos_' + cs.neck : null], ['hair', 'hair_' + P.hair],
+      ['cos', has(cs.face) ? 'cos_' + cs.face : null], ['cos', has(cs.hat) ? 'cos_' + cs.hat : null]].filter(x => x[1]);
     const ims = order.map(([, n]) => sheet(n)); if (ims.some(im => !im)) return null;   // still loading
     const col = { skin: (DL.SKINS[DL.skinOf(lk)] || DL.SKINS[2])[0], eye: (DL.EYES[DL.eyeOf(lk)] || DL.EYES[0])[0], hair: L.hairs[lk.hairC] || L.hairs[0], top: outfitOf(lk) ? L.COS[outfitOf(lk)].col[0] : (L.coats[lk.coat] || L.coats[0])[0], bot: (L.pants[lk.pants] || L.pants[0])[0] };
     c = document.createElement('canvas'); c.width = M.w; c.height = M.h; const x = c.getContext('2d');
