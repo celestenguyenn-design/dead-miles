@@ -114,11 +114,15 @@ window.DM = window.DM || {};
   D.rollLoot = function (key, rnd = Math.random) { const out = roll0.call(this, key, rnd); for (let i = 0; i < out.length; i++) if (out[i] === 'col_*') out[i] = C.pick(key, rnd); return out; };
 
   // ---------------------------------------------------------------- filing (home screen)
+  // 0.75: picked up in a run, a collectible waits in c.inbox (no backpack slot, kept if she goes down) until filed at home
+  DM.HOME = DM.HOME || {};
+  DM.HOME.col = (k, n) => { const it = D.ITEMS[k], c = st(); if (!it || !it.col || !c) return false; c.inbox = c.inbox || {}; c.inbox[k] = (c.inbox[k] || 0) + n; toast(`📔 ${it.n} sent home to your collection`, 1.8); return true; };
   C.file = function () {
     const v = SV(), c = st(); if (!v || !c || !v.survivor || DM.scene) return;
     const s = v.survivor, filed = [], ups = [];
     let caps = 0, xp = 0;
-    for (const list of [s.pack, s.stash]) for (let j = list.length - 1; j >= 0; j--) {
+    const box = Object.entries(c.inbox || {}).filter(([k, n]) => D.ITEMS[k] && n > 0).map(([k, n]) => ({ k, n })); c.inbox = {};
+    for (const list of [s.pack, s.stash, box]) for (let j = list.length - 1; j >= 0; j--) {
       const e = list[j], it = D.ITEMS[e.k]; if (!it || !it.col) continue;
       if (!c.got[e.k]) { c.got[e.k] = Date.now(); c.n[e.k] = 1; c.fresh.push(e.k); filed.push(e.k); e.n--; }
       // 0.72.6: doubles star the piece up (until ★5) instead of sitting in the bag
@@ -128,6 +132,7 @@ window.DM = window.DM || {};
       }
       if (e.n <= 0) list.splice(j, 1);
     }
+    for (const e of box) if (e.n > 0) caps += (D.VALUE[e.k] || 1) * e.n;   // copies past ★5 that came straight home: paid out, not bagged
     if (!filed.length && !caps) return;
     if (caps) { v.trader.caps += caps; if (DM.Skills && DM.Skills.addXP) DM.Skills.addXP(xp); }
     const msgs = [];

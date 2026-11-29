@@ -87,9 +87,9 @@ window.DM = window.DM || {};
   T.kitchenHTML = function (icon) {
     const L = T.lvl('chef'), crops = ['tomato', 'potato', 'carrot', 'corn', 'herbs'].map(k => `${icon(k)}<b>${G().countItem(k)}</b>`).join(' ');
     return `<div class="kick sect">Kitchen · 🍳 Chef level ${L}</div><div class="benchhint">Cook your harvest into meals - they heal and fill you far more than raw food. Your crops: <span class="ktcrops">${crops}</span></div>`
-      + Object.keys(T.MEALS).map(k => {
+      + Object.keys(T.MEALS).sort((a, b) => T.MEALS[a].lv - T.MEALS[b].lv).map(k => {   // 0.75: by chef level (makers.js adds more)
         const m = T.MEALS[k], open = m.lv <= L, ok = open && has(m), it = D.ITEMS[k];
-        const fx = [m.hp ? `+${m.hp} HP` : '', m.sta ? `+${m.sta} stamina` : '', m.hu ? `+${m.hu} hunger` : '', m.th ? `+${m.th} thirst` : ''].filter(Boolean).join(' · ');
+        const fx = [m.hp ? `+${m.hp} HP` : '', m.sta ? `+${m.sta} stamina` : '', m.hu ? `+${m.hu} hunger` : '', m.th ? `+${m.th} thirst` : '', m.buff ? `✨ ${m.buff} (3 h)` : ''].filter(Boolean).join(' · ');   // 0.75 makers.js: meal buffs
         return `<div class="recipe${ok ? '' : ' no'}${open ? '' : ' locked'}"><div class="rout">${icon(k)}</div>
           <div class="rinfo"><b>${esc(it.n)}</b><div class="ktfx">${fx}</div>${open ? `<div class="rin">${Object.keys(m.in).map(i => { const hv = G().countItem(i); return `<span class="${hv >= m.in[i] ? 'ok' : 'miss'}">${icon(i)}<i>${D.ITEMS[i].n}</i> ${hv}/${m.in[i]}</span>`; }).join('')}</div>` : `<div class="bpneed">Chef level ${m.lv}</div>`}</div>
           ${open ? `<button class="mbtn sm${ok ? '' : ' ghost'}" data-cook="${k}"${ok ? '' : ' disabled'}>Cook</button>` : '<span class="rlock">🔒</span>'}</div>`;

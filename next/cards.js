@@ -231,6 +231,9 @@ window.DM = window.DM || {};
     if (D.LOOT[t]) D.LOOT[t][1].cardpack = (D.LOOT[t][1].cardpack || 0) + w;
   if (D.SHOP) D.SHOP.push(['cardpack', 1, 120, 2, .3]);
   // walking: a pack every 2,500 steps (3 a day); loot packs file themselves (called when the home screen draws)
+  // 0.75: card packs picked up in a run go straight to your packs (no backpack slot, kept if she goes down)
+  DM.HOME = DM.HOME || {};
+  DM.HOME.cards = (k, n) => { const c = st(); if (k !== 'cardpack' || !c) return false; c.packs += n; toast(`🃏 Card pack${n > 1 ? 's' : ''} sent home`, 1.8); return true; };
   CD.tick = function () {
     const v = SV(), c = st(); if (!v || !c || !v.survivor || DM.scene) return;
     const w = v.walked || 0; let got = 0;

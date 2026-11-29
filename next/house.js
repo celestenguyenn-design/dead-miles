@@ -39,7 +39,7 @@
   const extraChance = () => .04 * (scavLvl() - 1) + (job() === 'scavenger' ? .1 : 0) + SK.extraFind() + (DM.Crew && DM.Crew.mateFind ? DM.Crew.mateFind() : 0) + wxB().find;   // 0.37: a scavenger companion; 0.39 weather / night
   // 0.39 weather / night bonus for this run (none in the daily house, the base, or boss fights)
   const wxB = () => (G && G.wxb) || { xp: 1, find: 0, zhp: 1, zsight: 1 };
-  const packSlots = () => 12 + (S().packBonus || 0) + (S().warPack || 0) + SK.packBonus();   // 0.46: + War chest slots   // 0.13: Pack rat is a Scavenging rank
+  const packSlots = () => 16 + (S().packBonus || 0) + (S().warPack || 0) + SK.packBonus();   // 0.46: + War chest slots   // 0.13: Pack rat is a Scavenging rank
   const keen = () => SK.keen();                                         // 0.13: Keen eye is a Scavenging rank
   const gatePct = () => job() === 'scavenger' ? .65 : .75;
   const LOCK_EASE = () => (job() === 'thief' ? 1.6 : 1) * (S().lockset ? 1.25 : 1) * SK.lockWide();   // the Thief job widens sweet spots
@@ -2145,7 +2145,7 @@
   function takeReserve(k, n) { let got = 0; if (D.POUCH[k]) { const t = Math.min(n, pouch()[k] || 0); pouch()[k] -= t; got += t; n -= t; } while (n > 0 && packCount(k) > 0) { usePack(k); got++; n--; } return got; }
   function useArrow() { if (quiver().n > 0) quiver().n--; else usePack('arrow'); }
   function roomFor(k) { // how many of k the pack can still take
-    if (isCos(k) || k === 'key') return 99;
+    if (isCos(k) || k === 'key' || k === 'cardpack' || (ITEMS[k] && ITEMS[k].col)) return 99;   // 0.75: these go straight home
     let room = k === 'arrow' ? Math.max(0, D.QUIVER - quiver().n) : D.POUCH[k] ? Math.max(0, D.POUCH[k] - (pouch()[k] || 0)) : 0; const m = stackMax(k);
     for (const e of G.pack) if (e.k === k) room += m - e.n;
     return room + (packSlots() - G.pack.length) * m;
@@ -2153,6 +2153,7 @@
   function addToPack(k, n, d, q) { // tops up existing stacks first, then new slots; returns how many fit (0.19: q = weapon quality)
     if (isCos(k)) { if (DM.Game && DM.Game.unlockCos) DM.Game.unlockCos(k); return n; }
     if (k === 'key') { ring().keys += n; return n; }   // straight onto the keyring
+    if (DM.homeBound && DM.homeBound(k, n)) return n;   // 0.75: collectibles and card packs go straight home - no slot, never lost
     const m = stackMax(k); let left = n;
     if (k === 'arrow') { const q = quiver(), t = Math.min(left, Math.max(0, D.QUIVER - q.n)); q.n += t; left -= t; }
     if (D.POUCH[k]) { const pp = pouch(), t = Math.min(left, Math.max(0, D.POUCH[k] - (pp[k] || 0))); pp[k] = (pp[k] || 0) + t; left -= t; }   // 0.44
@@ -2246,7 +2247,7 @@
   }
   function useItem(i, fromFood) {
     const e = G.pack[i], it = ITEMS[e.k], p = G.p;
-    if ((it.slots || it.bp || e.k === 'shoes' || e.k === 'lockset') && DM.Game && DM.Game.applyUse) {
+    if ((it.slots || it.bp || it.apply || e.k === 'shoes' || e.k === 'lockset') && DM.Game && DM.Game.applyUse) {
       const msg = DM.Game.applyUse(e.k); if (!msg) return;
       e.n--; if (!e.n) G.pack.splice(i, 1); lastHud = ''; SFX.play('pick'); toast(msg, 1.8); openPack(); return;
     }

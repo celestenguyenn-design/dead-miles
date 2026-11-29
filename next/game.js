@@ -16,7 +16,7 @@ var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform
 })();
 /* Bump with every release: also next/version.txt and the ?v= on the scripts in next/index.html. Phones that see a
    newer version.txt save and reload once, so friends do not wait out the GitHub Pages cache. */
-const NEXT_VERSION = '0.74.1';
+const NEXT_VERSION = '0.75.0';
 /* Dead Miles (next) - meta game: save, character creation, steps -> scouted houses, home screen, pack/stash.
    Steps arrive through ONE function: DM.addSteps(n, src) with src 'phone' | 'typed' | 'walk'.
    DM.onlineState is reserved for the account panel (net.js, written separately). */
@@ -24,7 +24,7 @@ const NEXT_VERSION = '0.74.1';
 (() => {
   const D = DM.D, E = DM.E, $ = E.$, SFX = E.SFX, toast = E.toast;
   const KEY = 'dm-next-save', VER = 1, VERSION = 'next ' + NEXT_VERSION;
-  const STASH_BASE = 40, stashSlots = () => STASH_BASE + (DM.Base && DM.Base.stashBonus ? DM.Base.stashBonus() : 0) + (DM.Skills && DM.Skills.stashBonus ? DM.Skills.stashBonus(SV && SV.survivor) : 0) + ((SV && SV.survivor && SV.survivor.warStash) || 0);   // 0.34: Pack mule Hoarder; 0.46 War chest   // 0.24.5: base Storage adds up to +40
+  const STASH_BASE = 60,   /* 0.75 (owner: "stash is absolutely full"): 40 -> 60 */ stashSlots = () => STASH_BASE + (DM.Base && DM.Base.stashBonus ? DM.Base.stashBonus() : 0) + (DM.Skills && DM.Skills.stashBonus ? DM.Skills.stashBonus(SV && SV.survivor) : 0) + ((SV && SV.survivor && SV.survivor.warStash) || 0);   // 0.34: Pack mule Hoarder; 0.46 War chest   // 0.24.5: base Storage adds up to +40
   DM.onlineState = { signedIn: false, name: null, lastSync: null, status: 'offline' };
   const Game = DM.Game = {};
   let SV = null;
@@ -159,7 +159,7 @@ const NEXT_VERSION = '0.74.1';
     while (left && list.length < slots) { const t = Math.min(left, m); const e = { k, n: t }; if (d != null) e.d = d; if (q != null) e.q = q; list.push(e); left -= t; }
     return n - left;
   }
-  const packSlots = () => 12 + (SV.survivor.packBonus || 0) + (SV.survivor.warPack || 0) + DM.Skills.packBonus(SV.survivor);   // 0.46: + War chest slots   // 0.13: Pack rat is a Scavenging rank
+  const packSlots = () => 16 + (SV.survivor.packBonus || 0) + (SV.survivor.warPack || 0) + DM.Skills.packBonus(SV.survivor);   // 0.46: + War chest slots   // 0.13: Pack rat is a Scavenging rank
 
   // ---------------------------------------------------------------- steps -> houses
   const effective = d => d.phone + d.walk + d.typed * .5;
@@ -681,6 +681,7 @@ const NEXT_VERSION = '0.74.1';
     if (it.bp) { if (s.known.includes(it.bp)) { toast('You already know that one', 1.6); return null; }
       { const cl = (D.RECIPES[it.bp] || {}).cl; if (cl && DM.Trades && DM.Trades.lvl('craft') < cl) { toast(`Too advanced for now - needs Crafting level ${cl} (you're ${DM.Trades.lvl('craft')}). Keep it and craft more.`, 2.8); return null; } }   /* 0.60 */
       s.known.push(it.bp); Game.save(); return 'Learned: ' + D.RECIPES[it.bp].n; }
+    if (DM.APPLY && DM.APPLY[k]) { const m = DM.APPLY[k](s); if (m) Game.save(); return m; }   // 0.75 makers.js: the repair kit
     if (k === 'shoes') { if (s.shoes) { toast('Already wearing them', 1.4); return null; } s.shoes = true; Game.save(); return 'Quiet shoes on: footsteps 30% quieter'; }
     if (k === 'lockset') { if (s.lockset) { toast('You already carry a set', 1.4); return null; } s.lockset = true; Game.save(); return 'Lockpick set: locks feel easier'; }
     return null;
@@ -2180,7 +2181,7 @@ const NEXT_VERSION = '0.74.1';
     }
     if (it.use && it.use !== 'Read' && (it.hp || it.sta || FD.isFood(e.k)) && !it.slots) btns.push([it.use, () => { if (FD.isFood(e.k)) { const m = eatEntry(s, sel.from, sel.i); if (m && m.no) { toast(m.no, 1.8); return; } done(`${FD.verb(e.k)} ${it.n.toLowerCase()} · ${m}`); return; } s.hp = Math.min(maxHp(s), s.hp + (it.hp || 0)); e.n--; if (!e.n) s[sel.from].splice(sel.i, 1); done(`${it.n}: +${it.hp || 0} HP`); }]);
     if (it.cure && DM.Infect) btns.push([it.use, () => { if (!DM.Infect.is(s)) return toast('You are not infected - keep them for a bite', 1.8); const m = DM.Infect.cure(s); e.n--; if (!e.n) s[sel.from].splice(sel.i, 1); done(m); renderHome(); }, 'big']);   // 0.18: antibiotics
-    if (it.slots || it.bp || e.k === 'shoes' || e.k === 'lockset') btns.push([it.use, () => { const msg = Game.applyUse(e.k); if (!msg) return; e.n--; if (!e.n) s[sel.from].splice(sel.i, 1); done(msg); }]);
+    if (it.slots || it.bp || it.apply || e.k === 'shoes' || e.k === 'lockset') btns.push([it.use, () => { const msg = Game.applyUse(e.k); if (!msg) return; e.n--; if (!e.n) s[sel.from].splice(sel.i, 1); done(msg); }]);
     if (e.k === 'note') btns.push(['Read', () => { const nd = e.d && typeof e.d === 'object' ? e.d : null; toast(nd && nd.text ? nd.text + '  (found at ' + nd.addr + ')' : 'The note is too faded to make sense of here.', nd ? 5 : 2); }]);
     if (it.gift) btns.push(['Open', () => {
       e.n--; if (!e.n) s[sel.from].splice(sel.i, 1);

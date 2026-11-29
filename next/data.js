@@ -212,7 +212,12 @@ window.DM = window.DM || {};
   };
   // 0.74.1 (owner: "when we mass sell to Dot it doesn't take the jewelry"): what "Sell all junk" takes - everything marked
   // Sell, plus valuables that are mostly for selling even though one recipe uses them (the gold ring -> brass compass)
-  D.SELL_TOO = { jewelry: 1 };
+  D.SELL_TOO = { jewelry: 1, watch: 1 };   // 0.75: the watch also makes wind-up alarms now
+  // 0.75 (owner: "collectibles and stuff should automatically go into your home page and not inventory"): modules register
+  // a taker for things that belong at home (collect.js: collectibles, cards.js: card packs). Picked up in a run, they skip
+  // the backpack and wait at home, safe even if you go down.
+  DM.HOME = DM.HOME || {};
+  DM.homeBound = (k, n) => { for (const id in DM.HOME) if (DM.HOME[id](k, n)) { try { DM.Game && DM.Game.save(); } catch (e) { /* ignore */ } return true; } return false; };
   D.isJunk = k => D.cat(k) === 'sell' || !!D.SELL_TOO[k];
   // what a material goes into: workbench recipes, then base building (base.js PIECES, if loaded)
   D.uses = function (k) {

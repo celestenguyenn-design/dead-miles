@@ -1478,3 +1478,20 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   the gold ring is filed as a material (one goes into the Brass compass), so "Sell all junk" (game.js junkOf and Dot's
   Sell tab) skipped it. data.js D.isJunk = marked Sell, or in D.SELL_TOO (jewelry); both sell-all buttons use it.
   Pocket watches were already included (tested: they sell with the rest).
+- 0.75.0 (owner: "we need more things to craft honestly ... i can't think of anything to make"; picked cooking, throwables
+  and lures, repair kits and traps; also "we would really need more backpack space", "collectibles ... should automatically
+  go into your home page and not inventory", "stash is absolutely full"): new makers.js (after progress.js).
+  - Kitchen (trades.js T.MEALS, Chef XP): Hot bean stew (lv1), Trail mix (lv1), Bodega feast (lv4) from looted food, and the
+    old Herb tea, give a 3-hour real-time buff (survivor.meal = { k, until }; one at a time) through the SK.hpBonus /
+    staBonus / meleeMul / stepNoise hooks. The Kitchen list is sorted by chef level and shows the buff.
+  - Workbench (crafting.js auto levels): Wind-up alarm x2 (watch), Bottle firebomb, Nail bomb, Bear trap, Repair kit
+    (wrench), Traps manual (4 paperbacks; learned like a blueprint, teaches the Shock trap).
+  - THROW button in houses (left of Dodge; the chip above switches): aims at the nearest zombie in sight within 6 tiles,
+    else 3.5 tiles ahead. Alarm: noise r9 every 1.1 s for 10 s. Firebomb: 9 dmg / 0.5 s in 1.5 tiles for 5 s (singes her
+    too). Nail bomb: up to 75 dmg in 1.9 tiles, loud. Traps are placed at her feet: bear trap 45 dmg + held 3 s, shock trap
+    25 dmg to all within 1.3 tiles + held 4 s. Hooks chain onto opts.tick / drawUnder / drawOver via DM.House.start.
+  - Repair kit: DM.APPLY.repairkit via Game.applyUse (Gear and the in-run pack) - weapon and armor to full, +4 Crafting XP.
+  - Throwables, traps and the kit are 'tool' (never junk); watches stay junk via D.SELL_TOO.
+  - Backpack 12 -> 16 base slots, stash 40 -> 60. Collectibles and card packs picked up in a run go straight home
+    (DM.homeBound: collect.js c.inbox, filed at home; cards.js packs) - no slot, kept when she goes down. Copies past ★5
+    that come home this way are paid out in caps.

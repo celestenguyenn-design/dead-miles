@@ -117,7 +117,7 @@
     while (left && list.length < slots) { const t = Math.min(left, m); const e = { k, n: t }; if (d != null) e.d = d; if (q != null) e.q = q; list.push(e); left -= t; }
     return n - left;
   }
-  const packSlots = () => 12 + (S().packBonus || 0) + (S().warPack || 0) + SK().packBonus(S());
+  const packSlots = () => 16 + (S().packBonus || 0) + (S().warPack || 0) + SK().packBonus(S());
   function bank(items) { // stash first, then the pack; anything else waits on the home card (SV.deep.held)
     const s = S(), d = st(), left = [];
     for (const e of items) {
