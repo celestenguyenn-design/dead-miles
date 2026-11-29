@@ -149,10 +149,25 @@ for n in BOTS:
     save('bot_' + n, a, m.astype(float), [('fixed', f), ('skin', sk), ('bot', p)])
     print('bottom', n, 'err %.1f' % e)
 
+# ---- wardrobe pieces (0.81.3): cos/<key>.webp, each an edit of the bald Runner wearing exactly that item, in its own
+# colours. The layer is what differs from the bald Runner (hats / face items / neck items / back items) or, for an
+# outfit, what differs below the neck (it replaces the top). Kept in its own colours: fixed + skin panels only.
+COS = []
+cdir = os.path.join(SRC, 'cos')
+for fn in sorted(os.listdir(cdir)) if os.path.isdir(cdir) else []:
+    k = fn.rsplit('.', 1)[0]
+    if not fn.endswith(('.webp', '.png', '.jpg')): continue
+    a, e = register(load('cos/' + fn), BALD, LEGS, key='cos/' + k)
+    d = np.abs(a - BALD).sum(2); m = clean((d > 60), 600, 6)
+    m = ndimage.binary_dilation(m, iterations=2) & fg(a)
+    sk = isskin(a) & m & ~EYE
+    save('cos_' + k, a, m.astype(float), [('fixed', m & ~sk), ('skin', sk)])
+    COS.append(k); print('wardrobe', k, 'err %.1f' % e)
+
 # figure metrics for drawing it like a SpriteCook picture: bald head top and feet, in the cropped / scaled frame
 fb = fg(BALD); ys = np.where(fb.any(1))[0]
 meta = {'v': 1, 'w': round((BOX[2] - BOX[0]) * SCALE), 'h': round((BOX[3] - BOX[1]) * SCALE), 'top': round((ys.min() - BOX[1]) * SCALE),
-        'feet': round((ys.max() - BOX[1]) * SCALE), 'hair': HAIRS, 'tops': TOPS, 'bottoms': BOTS, 'files': files}
+        'feet': round((ys.max() - BOX[1]) * SCALE), 'hair': HAIRS, 'tops': TOPS, 'bottoms': BOTS, 'cos': COS, 'files': files}
 json.dump(meta, open(os.path.join(ROOT, 'next', 'img', 'doll', 'doll.json'), 'w'))
 json.dump(OFFS, open(OFFS_F, 'w'), indent=0)
 print('done', meta['w'], meta['h'], meta['top'], meta['feet'])
