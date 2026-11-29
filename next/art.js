@@ -128,7 +128,8 @@ const ART = (() => {
   function drawRig(ctx, key, x, y, scale, flip, pose) {
     // 0.74 (owner: "I want the new art everywhere"): a SpriteCook picture stands in for the drawn rig when there is one
     // (every zombie, the crew, NPCs). The player keeps the customisable drawn rig.
-    const pn = picFor(key, pose), pim = pn && img(pn); if (pim) { drawPic(ctx, pim, x, y, scale, flip, pose); if (key === 'survivor' || key === 'survivorT') heldWeapon(ctx, key, x, y, scale, flip, pose || {}); return; }
+    const pn = picFor(key, pose), pim = picImg(pn, meLook()); if (pn === 'doll' && !pim) return;   // 0.79: the creator character is still loading
+    if (pim) { drawPic(ctx, pim, x, y, scale, flip, pose); if (key === 'survivor' || key === 'survivorT') heldWeapon(ctx, key, x, y, scale, flip, pose || {}); return; }
     const rig = rigs[key]; if (!rig) return;
     const s = scale / rig.res;
     ctx.save();
@@ -1447,9 +1448,15 @@ const ART = (() => {
   const PLAYER_PICS = ['wanderer', 'p_runner', 'you', 'courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo', 'lena'];
   let previewPic;   // the look editor's pick while it is open (undefined = none)
   const curS = () => DM.S || (DM.Game && DM.Game.data && DM.Game.data() && DM.Game.data().survivor);
-  function playerPic(s) { const p = s && s.pic; if (p === 'drawn') return null; if (p && PLAYER_PICS.includes(p)) return p; return s && pinkGirl(s.look) ? 'you' : 'wanderer'; }
-  function setPreviewPic(p) { previewPic = p; }
-  const mePic = () => previewPic !== undefined ? (previewPic === 'drawn' ? null : previewPic) : playerPic(curS());
+  // 0.79: 'drawn' (Make your own) and no pick at all are the painted creator character (doll.js), built from her look
+  function playerPic(s) { const p = s && s.pic; if (p && p !== 'drawn' && PLAYER_PICS.includes(p)) return p; return 'doll'; }
+  let previewLook;   // the look being edited
+  function setPreviewPic(p, lk) { previewPic = p; previewLook = lk; }
+  const mePic = () => previewPic !== undefined ? (previewPic === 'drawn' ? 'doll' : previewPic) : playerPic(curS());
+  const meLook = () => previewLook || (curS() && curS().look);
+  function picImg(pn, look) { if (!pn) return null; if (pn === 'doll') return ART.doll ? ART.doll(look) : null; return img(pn); }
+  // the player's image for the Home scene and portraits (alt: the pink girl's wince pictures)
+  function playerImg(s, alt) { const me = s === curS(), pn = me ? mePic() : playerPic(s); if (pn === 'you' && alt) return img(alt); return picImg(pn, me ? meLook() : s && s.look); }
   function picFor(key, pose) {
     if (pose && pose.pic !== undefined) return pose.pic;
     if (RIG_PIC[key]) return RIG_PIC[key];
@@ -1460,17 +1467,18 @@ const ART = (() => {
   // a picture drawn where the rig would be: feet on (x, y), about as tall as the drawn zombie (194 rig units) - the chibi
   // pictures carry a bigger head. rot / sx / sy / alpha / flip work as for the rig; the swinging parts become a small lean.
   const PIC_H = 210, tints = new Map();
-  function tinted(im, col) { const k = col + im.src; let c = tints.get(k); if (!c) { c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+  let tintN = 0;
+  function tinted(im, col) { if (!im.src && !im._tid) im._tid = 'c' + (++tintN); const k = col + (im.src || im._tid); let c = tints.get(k); if (!c) { c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
     const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height); tints.set(k, c); } return c; }
   function drawPic(ctx, im, x, y, scale, flip, pose) {
     pose = pose || {}; const pp = pose.parts || {};
-    const h = PIC_H * scale * (pose.sy || 1), w = im.width * h / im.height * (pose.sx || 1);
+    const h = PIC_H * scale * (pose.sy || 1) * (im.picScale || 1), w = im.width * h / im.height * (pose.sx || 1), pad = (im.footPad || 0) * h;   // 0.79: the creator character carries headroom
     const lean = ((pp.head && pp.head.r) || 0) * .35 + ((pp.armF && pp.armF.r) || 0) * .08;
     ctx.save(); ctx.translate(x, y); if (pose.rot) ctx.rotate(pose.rot);
     ctx.transform(1, 0, (flip ? 1 : -1) * lean, 1, 0, 0); if (flip) ctx.scale(-1, 1);
     if (pose.alpha != null) ctx.globalAlpha *= pose.alpha;
-    ctx.drawImage(im, -w / 2, -h + 2 * scale, w, h);
-    if (pose.flash > 0) { ctx.globalAlpha *= Math.min(1, pose.flash) * .75; ctx.drawImage(tinted(im, pose.flashRed ? '#ff4a3a' : '#ffffff'), -w / 2, -h + 2 * scale, w, h); }
+    ctx.drawImage(im, -w / 2, -h + 2 * scale + pad, w, h);
+    if (pose.flash > 0) { ctx.globalAlpha *= Math.min(1, pose.flash) * .75; ctx.drawImage(tinted(im, pose.flashRed ? '#ff4a3a' : '#ffffff'), -w / 2, -h + 2 * scale + pad, w, h); }
     ctx.restore();
   }
   // 0.72 hand-picked illustrations (img/*.webp, made with SpriteCook): loaded once, null until ready
@@ -1480,5 +1488,5 @@ const ART = (() => {
   const pinkGirl = lk => !!(lk && lk.hairC === 4 && (lk.coat === 6 || lk.coat === 7));
   ['dot', 'you', 'wince0', 'wince1', 'wince3', 'zombie', 'lena', 'cat0', 'cat1', 'cat2', 'cat3', 'dog0', 'dog1', 'dog2', 'dog3',
     'runner', 'bloater', 'screamer', 'armored', 'shambler', 'courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo', 'wanderer', 'p_runner'].forEach(img);   // 0.74: the house cast (0.77: + the wanderer)
-  return { img, pinkGirl, playerPic, setPreviewPic, PLAYER_PICS, drawPic, picFor, addIcons, P, LOOK, rigs, buildRig, drawRig, buildIcons, iconURL, rr, blk, line, dot, hash, drawFloorTile, drawWallFace, houseLook, paintRoom, FURN, geo, candle, VB, WEAPON_ART };
+  return { img, pinkGirl, playerPic, playerImg, setPreviewPic, PLAYER_PICS, drawPic, picFor, addIcons, P, LOOK, rigs, buildRig, drawRig, buildIcons, iconURL, rr, blk, line, dot, hash, drawFloorTile, drawWallFace, houseLook, paintRoom, FURN, geo, candle, VB, WEAPON_ART };
 })();

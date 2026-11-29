@@ -1516,3 +1516,14 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   Hats and wardrobe cosmetics only show on a made-your-own character. SpriteCook credits left: 8.
 - 0.77.1: first owner-made player character (ChatGPT, from the style prompt): "Runner" (img/p_runner.webp, cut out of its
   white background by flood fill). Owner-made player pictures are named p_<name> so they never clash with zombie kinds.
+- 0.79.0 (owner: "I wanted people to be able to customize their characters, not choose from these"): the painted
+  character creator. The owner made the parts in ChatGPT as edits of the Runner (13 hairstyles incl. bald, 8 tops,
+  7 bottoms incl. the Runner's leggings; sources in mockups/ui/creator/). mockups/ui/creator/build.py lines them up
+  (shift search, cached in offsets.json; track/hoodie were rescaled once), cuts each into a layer (hair = whole head +
+  long hair; tops = what differs from the tank top; bottoms = what differs from the bomber below the hem), splits each
+  into fixed / skin / paint panels (skin by measured hue/sat/value, straps, tube, bandage stay fixed, dirt becomes shading)
+  and writes next/img/doll/*.webp (2 MB total, loaded on demand) + doll.json. doll.js ART.doll(look) tints and stacks
+  body -> bottoms -> top -> head into a cached canvas. Make your own (pic 'drawn') and any player with no pick are this
+  character (ART.playerPic -> 'doll'); Edit look shows Hair / Hair colour / Skin / Top / Top colour / Bottoms / Bottoms
+  colour (look.dHair / dTop / dBot + the old colour fields); old looks map to the nearest painted hairstyle. Friends are
+  drawn the same way. The pre-made pictures stay in the Character grid. Wardrobe cosmetics do not show on it yet.
