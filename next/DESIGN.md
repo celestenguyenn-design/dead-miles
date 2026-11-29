@@ -1474,3 +1474,7 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   house.js: plain walkers are split between zombie and shambler; Krampus -> krampus; the weekly boss (z.pic from boss.js)
   -> boss_<id>; named zombies (twists.js) -> their town boss portrait or shambler; the zombie turkey -> zturkey.
   Still drawn: the player (customisable look + cosmetics), raiders (hostile survivors), friends' portraits, Dot's shop.
+- 0.74.1 (owner: "when we mass sell to Dot it doesn't take the jewelry ... I have to manually click it to sell my rings"):
+  the gold ring is filed as a material (one goes into the Brass compass), so "Sell all junk" (game.js junkOf and Dot's
+  Sell tab) skipped it. data.js D.isJunk = marked Sell, or in D.SELL_TOO (jewelry); both sell-all buttons use it.
+  Pocket watches were already included (tested: they sell with the rest).

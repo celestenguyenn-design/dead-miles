@@ -210,6 +210,10 @@ window.DM = window.DM || {};
     if (it.slots || it.armor || it.mod || it.wcache || it.charm || k === 'shoes' || k === 'lockset') return 'gear'; if (k === 'lockpick' || k === 'pole') return 'tool';
     return D.uses(k).length ? 'mat' : 'sell';
   };
+  // 0.74.1 (owner: "when we mass sell to Dot it doesn't take the jewelry"): what "Sell all junk" takes - everything marked
+  // Sell, plus valuables that are mostly for selling even though one recipe uses them (the gold ring -> brass compass)
+  D.SELL_TOO = { jewelry: 1 };
+  D.isJunk = k => D.cat(k) === 'sell' || !!D.SELL_TOO[k];
   // what a material goes into: workbench recipes, then base building (base.js PIECES, if loaded)
   D.uses = function (k) {
     const out = [];
