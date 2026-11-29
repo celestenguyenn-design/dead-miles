@@ -1527,3 +1527,8 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   character (ART.playerPic -> 'doll'); Edit look shows Hair / Hair colour / Skin / Top / Top colour / Bottoms / Bottoms
   colour (look.dHair / dTop / dBot + the old colour fields); old looks map to the nearest painted hairstyle. Friends are
   drawn the same way. The pre-made pictures stay in the Character grid. Wardrobe cosmetics do not show on it yet.
+- 0.79.1 (owner: "the crew members, when we run they should run too. they just stay and fight and die"): crew.js
+  mateTick - a house companion (not shift / raid fighters, e.roam) stops fighting and runs with her while she sprints
+  (p.running), and for 1.1 s after; when below 30% HP with a zombie close it falls back to her far side from the zombie
+  (so she is between them) instead of fighting to the death (which is permanent in a house). Tested: a companion at
+  34 HP with two walkers on it used to die; now it stays alive behind her.

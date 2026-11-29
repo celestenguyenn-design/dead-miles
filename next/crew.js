@@ -429,6 +429,24 @@
     let tgt = null, bd = 1e9;
     for (const z of g.zs) { if (z.dead || (z.raider && !z.camp) || (z.st === 'rise' && z.stT < .3) || z.st === 'sleep') continue; const dz = dist(z, e); if (dz < bd && (dz < 1.6 * T || dist(z, p) < 4 * T || (e.roam && dz < 7 * T))) { bd = dz; tgt = z; } }
     const d = dist(e, p);
+    // 0.79.1 (owner: "the crew members, when we run they should run too. they just stay and fight and die"): when she
+    // sprints, or they are badly hurt with a zombie on them, they stop fighting and run after her - faster than a zombie
+    // keeps up - for a moment after she stops. Not on shifts / raids at the base (e.roam), where holding the yard is the job.
+    if (!e.roam) {
+      e.flee = Math.max(0, (e.flee || 0) - dt);
+      if ((p.running && d > .9 * T) || (e.hp < e.maxHp * .3 && tgt && dist(tgt, e) < 1.6 * T)) {
+        if (!e.flee && e.hp < e.maxHp * .3 && !p.running && !e.saidHurt) { e.saidHurt = 1; toast(`${e.m.name} is hurt and falls back to you`, 1.8); }
+        e.flee = 1.1;
+      }
+      if (e.flee > 0) {
+        // a spot on her far side from the nearest zombie (so they put her between them and it), or just with her when she sprints
+        let gx = p.x + (p.vx || 0) * .2, gy = p.y + (p.vy || 0) * .2;
+        if (tgt && !p.running) { const ax = p.x - tgt.x, ay = p.y - tgt.y, al = Math.hypot(ax, ay) || 1; gx = p.x + ax / al * 1.5 * T; gy = p.y + ay / al * 1.5 * T; }
+        const see = DM.House.los(e.x, e.y - 10, gx, gy - 10), st = see ? { x: gx, y: gy } : DM.House.stepToPlayer(e);
+        if (Math.hypot(gx - e.x, gy - e.y) > .4 * T) walkTo(e, st.x, st.y, 5.4 * T, dt); else { e.vx *= Math.exp(-8 * dt); e.vy *= Math.exp(-8 * dt); }
+        return;
+      }
+    }
     if (e.roam && tgt && dist(tgt, e) > 1.1 * T) { walkTo(e, tgt.x, tgt.y, 2.4 * T, dt); }   // shift / raid: go after anything in the yard
     else
     if (d > 10 * T) { e.x = p.x - p.fx * 30; e.y = p.y - p.fy * 20; e.vx = e.vy = 0; }
@@ -445,6 +463,7 @@
     if (role === 'medic') { e.mt = (e.mt || 20) - dt; if (e.mt <= 0) { e.mt = 20; const all = (R.fighters || []).concat(R.mate ? [R.mate] : []).filter(x => !x.gone && x !== e && x.hp < x.maxHp * .7); const w = all.sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]; if (w && dist(w, e) < 6 * T) { w.hp = Math.min(w.maxHp, w.hp + 15 + 3 * lv); syncHp(w); toast(`${e.m.name} patches up ${w.m.name}`, 1.4); } } }   // 0.46.2: medics heal the crew too
     if (role === 'medic' && !e.healed && p.hp > 0 && p.hp < DM.D.maxHp(DM.S) * .4) { e.healed = 1; p.hp = Math.min(DM.D.maxHp(DM.S), p.hp + 12 + 3 * lv); toast(`${e.m.name} patches you up (+${12 + 3 * lv} HP)`, 2); SFX.play('pick'); }
   }
+  C._R = () => R;   // tests: this run's crew state
   C.mateFind = () => R && R.mate && R.mate.m.role === 'scavenger' ? .1 + .02 * C.lv(R.mate.m) : 0;   // house.js: extra-find chance
   function petHurt(pe, z, dmg) {
     pe.hp = Math.max(0, pe.hp - dmg); pe.inv = 1.4; pe.hurtT = .5; yelp();
