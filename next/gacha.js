@@ -30,6 +30,7 @@ window.DM = window.DM || {};
     if (g.day !== v.day.key) { g.day = v.day.key; g.dayTok = 0; }
     while ((v.walked || 0) - g.at >= STEP) { g.at += STEP; if (g.dayTok < DAY_MAX) { g.tok++; g.dayTok++; } }
     if (g.dayTok >= DAY_MAX) g.at = Math.max(g.at, (v.walked || 0) - STEP + 1);   // full for today: steps past the cap do not bank
+    if (!g.lookRefund && D.LOOKUN) lookRefund(g);
     return g;
   }
   GA.state = st;
@@ -40,31 +41,69 @@ window.DM = window.DM || {};
     return Object.keys(D.COS).filter(k => D.COS[k].src === 'gacha' && (!D.COS[k].ev || D.COS[k].ev === ev));
   }
   GA.pool = pool;
-  // 0.26.6: hair / eye unlocks (D.LOOKUN) are in the machine too, until you have them all (never a duplicate)
+  // 0.26.6 - 0.81.7: hair / eye unlocks (D.LOOKUN) were in the machine; 0.81.8 took them out (see lookRefund)
   const looksOwned = () => (SV().survivor.wardrobe.looks = SV().survivor.wardrobe.looks || {});
-  const lookPool = () => Object.keys(D.LOOKUN || {});
-  const lookIcon = k => `<img alt="" src="${ART.LOOK.previewURL(D.LOOKUN[k].kind, D.LOOKUN[k].v)}">`;
   const own = () => SV().survivor.wardrobe.own;
+  // 0.81.8 (owner: "Hairstyle and eye are basically useless in this game now with these new character looks. The capsule
+  // machine is basically lame now"): the painted characters pick hair / eyes freely in Edit look, so the machine no longer
+  // gives hair / eye / face / mouth unlocks (D.LOOKUN). Each one a player won from it comes back as a token, once.
+  function lookRefund(g) {
+    if (g.lookRefund) return; g.lookRefund = 1;
+    const n = Object.keys(looksOwned()).filter(k => D.LOOKUN[k]).length; if (!n) return;
+    g.tok += n; G().save(); setTimeout(() => toast(`Hairstyles and eyes are free in Edit look now - your ${n} unlock${n > 1 ? 's' : ''} came back as ${n} token${n > 1 ? 's' : ''}`, 4), 600);
+  }
+  // 0.81.8: the machine's line is a set of themed outfits. Collect every piece of a set for a one-time prize
+  // (tokens + caps), and wear the whole set in one tap. Holiday sets show while their event runs (or once complete).
+  const SETS = [
+    { id: 'gent', n: 'The gentleman', e: '🎩', p: ['tux', 'monocle', 'bowtie'] },
+    { id: 'sci', n: 'Mad scientist', e: '🧪', p: ['labcoat', 'glasses3d', 'propeller'] },
+    { id: 'rock', n: 'Rock star', e: '🎸', p: ['guitar', 'starshades', 'chain'] },
+    { id: 'champ', n: 'Champion', e: '🏅', p: ['tracksuit', 'medal', 'crown'] },
+    { id: 'cow', n: 'Cowpoke', e: '🤠', p: ['cowboy', 'mustache', 'overalls'] },
+    { id: 'wiz', n: 'Wandering wizard', e: '🪄', p: ['wizard', 'cape', 'trench'] },
+    { id: 'halo', n: 'Heaven & hell', e: '😇', p: ['halo', 'batwings'] },
+    { id: 'sleep', n: 'Sleepover', e: '🌙', p: ['pajamas', 'catears'] },
+    { id: 'brunch', n: 'Sunday brunch', e: '🍳', p: ['hawaiian', 'chef'] },
+    { id: 'frog', n: 'Rocket frog', e: '🚀', p: ['jetpack', 'frogcap'] },
+    { id: 'harvest', n: 'Harvest', e: '🍂', ev: 'thanksgiving', p: ['flannel', 'leafcrown', 'cornback', 'turkeyhat'] },
+    { id: 'xmas', n: 'Christmas morning', e: '🎄', ev: 'christmas', p: ['sweater', 'antlers', 'giftpack', 'elfhat'] },
+  ];
+  const SET_CAPS = { c: 20, r: 40, e: 70, l: 120 };
+  const prize = S => ({ tok: S.p.length >= 3 ? 2 : 1, caps: S.p.reduce((a, k) => a + SET_CAPS[D.COS[k].r], 0) });
+  GA.SETS = SETS;
+  const setsDone = () => (st().sets = st().sets || {});
+  const shownSets = () => { const P = pool(); return SETS.filter(S => S.p.every(k => D.COS[k]) && (S.p.every(k => P.includes(k)) || setsDone()[S.id])); };
+  function claimSet(id) {
+    const S = SETS.find(x => x.id === id), g = st(); if (!S || setsDone()[id] || !S.p.every(k => own()[k])) return;
+    const pz = prize(S); setsDone()[id] = Date.now(); g.tok += pz.tok; SV().trader.caps += pz.caps;
+    G().save(); SFX.play('pick'); toast(`${S.n} complete! +${pz.tok} token${pz.tok > 1 ? 's' : ''}, +${pz.caps} caps`, 2.6); sheet();
+  }
+  async function wearSet(id) {
+    const S = SETS.find(x => x.id === id), s = SV().survivor; if (!S) return;
+    const on = {}; for (const k of S.p) if (own()[k] && !on[D.COS[k].slot]) on[D.COS[k].slot] = k;
+    if (!Object.keys(on).length) return;
+    s.look.cos = Object.assign({}, s.look.cos, on); for (const k of Object.values(on)) s.wardrobe.seen[k] = 1;
+    G().save(); if (G().publish) G().publish(); SFX.play('pick');
+    try { await E.buildSurvivor(s.look); } catch (e) { /* the next render rebuilds it */ }
+    toast(`Wearing ${S.n.toLowerCase()}`, 1.6); sheet();
+  }
   function roll(g) {
     const ev = EVA(), decor = ev && ev.ev.decor;
     if (decor && Math.random() < .25) return { decor: decor[Math.floor(Math.random() * decor.length)] };
-    const P = pool().map(k => ({ cos: k, r: D.COS[k].r })).concat(lookPool().filter(k => !looksOwned()[k]).map(k => ({ look: k, r: D.LOOKUN[k].r }))), forced = g.pity >= PITY - 1;
+    const P = pool().map(k => ({ cos: k, r: D.COS[k].r })), forced = g.pity >= PITY - 1;
     const odds = forced ? { e: 80, l: 20 } : ODDS;
     const rs = Object.keys(odds).filter(r => P.some(x => x.r === r));
     let v = Math.random() * rs.reduce((a, r) => a + odds[r], 0), r = rs[rs.length - 1];
     for (const x of rs) { v -= odds[x]; if (v <= 0) { r = x; break; } }
     let pick = P.filter(x => x.r === r); const fresh = pick.filter(x => x.look || !own()[x.cos]); if (fresh.length) pick = fresh;
     const c = pick[Math.floor(Math.random() * pick.length)];
-    return c.look ? { look: c.look } : { cos: c.cos };
+    return { cos: c.cos };
   }
   function pull() {
     const g = st(); if (!g || g.tok < 1) return;
     g.tok--; g.pulls++;
     const res = roll(g);
-    if (res.look) {
-      const L = D.LOOKUN[res.look]; looksOwned()[res.look] = Date.now();
-      g.pity = L.r === 'e' || L.r === 'l' ? 0 : g.pity + 1;
-    } else if (res.cos) {
+    if (res.cos) {
       const C = D.COS[res.cos], had = !!own()[res.cos];
       g.pity = C.r === 'e' || C.r === 'l' ? 0 : g.pity + 1;
       G().unlockCos('cos_' + res.cos);   // a duplicate is sold to Dot there (with its own toast)
@@ -101,23 +140,26 @@ window.DM = window.DM || {};
   function sheet(res) {
     const g = st(), v = SV(), P = pool(), w = own(), ev = EVA();
     const got = P.filter(k => w[k]).length;
-    const resHTML = !res ? '' : res.look
-      ? `<div class="garesult" style="--rc:${RCOL[D.LOOKUN[res.look].r]}"><div class="gaitem">${lookIcon(res.look)}</div><div><i>${D.RARITY[D.LOOKUN[res.look].r].n} ${({ hair: 'hairstyle', eyes: 'eyes', mouth: 'mouth', face: 'face' })[D.LOOKUN[res.look].kind] || 'look'}</i><b>${esc(D.LOOKUN[res.look].n)}</b><span>New! Pick it in Edit look</span></div></div>`
-      : res.cos
+    const resHTML = !res ? '' : res.cos
       ? `<div class="garesult" style="--rc:${RCOL[D.COS[res.cos].r]}"><div class="gaitem">${U().icon('cos_' + res.cos)}</div><div><i>${D.RARITY[D.COS[res.cos].r].n}</i><b>${esc(D.COS[res.cos].n)}</b><span>${res.dup ? 'You had it already - Dot bought the spare' : 'New! It is in your wardrobe'}</span></div></div>`
       : `<div class="garesult" style="--rc:#f07aa8"><div class="gaitem">${U().icon(res.decor)}</div><div><i>Holiday decor</i><b>${esc(D.ITEMS[res.decor].n)}</b><span>${res.lost ? 'Your stash is full - it was left behind' : 'In your stash - place it at the base'}</span></div></div>`;
     const inTab = host && document.body.contains(host) && G().ui && document.querySelector('#mtabs [data-t="gacha"].on');
     (inTab ? h => { host.innerHTML = `<div class="mcard gatab">${h}</div>`; } : U().sheetOpen)(`<div class="kick">Capsule machine${ev && P.some(k => D.COS[k].ev) ? ' · ' + esc(ev.ev.name) + ' capsules in' : ''}</div>
       <h3>${g.tok} token${g.tok === 1 ? '' : 's'} <span class="gacaps" style="font-size:.8em;color:var(--mute)">· ${icon('caps')} ${fmt(SV().trader.caps)} caps</span></h3>${resHTML}
       <p class="mp dim">1 token per ${fmt(STEP)} steps (up to ${DAY_MAX} a day${g.dayTok >= DAY_MAX ? ' - done for today' : `, next in ${fmt(nextIn(g))}`}), or ${PRICE} caps. Epic or better at least every ${PITY} pulls (${PITY - g.pity} to go).</p>
-      <div class="gapool">${P.map(k => `<span class="gap${w[k] ? ' own' : ''}" style="--rc:${RCOL[D.COS[k].r]}" title="${esc(D.COS[k].n)}">${U().icon('cos_' + k)}</span>`).join('')}</div>
-      <div class="kick sect" style="margin-top:8px">Hairstyles &amp; eyes · ${lookPool().filter(k => looksOwned()[k]).length}/${lookPool().length}</div>
-      <div class="gapool">${lookPool().map(k => `<span class="gap${looksOwned()[k] ? ' own' : ''}" style="--rc:${RCOL[D.LOOKUN[k].r]}" title="${esc(D.LOOKUN[k].n)}">${lookIcon(k)}</span>`).join('')}</div>
+      <div class="kick sect" style="margin-top:8px">Outfit sets · ${shownSets().filter(S => setsDone()[S.id]).length}/${shownSets().length} complete</div>
+      <div class="gasets">${shownSets().map(S => { const have = S.p.filter(k => w[k]).length, done = setsDone()[S.id], full = have === S.p.length, pz = prize(S);
+        return `<div class="gaset${done ? ' done' : full ? ' ready' : ''}${S.ev ? ' ev' : ''}"${S.ev ? ` style="--sc:${D.EV && D.EV.ev && D.EV.ev.accent ? D.EV.ev.accent.c : '#d9483a'}"` : ''}>
+          <div class="gsh"><b>${S.e} ${esc(S.n)}</b><span>${done ? 'complete' : `${have}/${S.p.length} · prize ${pz.tok} token${pz.tok > 1 ? 's' : ''} + ${pz.caps} caps`}</span></div>
+          <div class="gapool">${S.p.map(k => `<span class="gap${w[k] ? ' own' : ''}" style="--rc:${RCOL[D.COS[k].r]}" title="${esc(D.COS[k].n)}">${U().icon('cos_' + k)}</span>`).join('')}
+            ${full && !done ? `<button class="mbtn sm" data-gsc="${S.id}">Claim</button>` : ''}${have ? `<button class="mbtn sm ghost" data-gsw="${S.id}">Wear</button>` : ''}</div></div>`; }).join('')}</div>
       <p class="mp dim">Cosmetics ${got}/${P.length} collected${ev && ev.ev.decor ? ` · 1 pull in 4 is ${esc(ev.ev.name)} decor` : ''}</p>
       <div class="btnrow">${inTab ? '' : '<button class="mbtn sm ghost" id="gaClose">Close</button>'}<button class="mbtn sm ghost" id="gaBuy"${SV().trader.caps < PRICE ? ' disabled' : ''}>Buy · ${PRICE} caps</button><button class="mbtn sm" id="gaPull"${g.tok ? '' : ' disabled'}>Pull</button></div>`);
     if ($('#gaClose')) $('#gaClose').onclick = () => { U().sheetClose(); G().renderHome(); };
     if (inTab) G().tip('gacha');
     $('#gaBuy').onclick = buy; $('#gaPull').onclick = pull;
+    document.querySelectorAll('[data-gsc]').forEach(b => b.onclick = () => claimSet(b.dataset.gsc));
+    document.querySelectorAll('[data-gsw]').forEach(b => b.onclick = () => wearSet(b.dataset.gsw));
   }
   GA.open = sheet;
 

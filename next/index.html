@@ -289,6 +289,10 @@
   @keyframes gapop { 0% { transform: scale(.6) rotate(-6deg); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
   .gapool { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .gap { width: 40px; height: 40px; border-radius: 10px; border: 2px solid var(--rc); background: #1c1538; display: grid; place-items: center; opacity: .35; filter: grayscale(1); }
   .gap.own { opacity: 1; filter: none; } .gap img { width: 32px; height: 32px; }
+  .gasets { display: grid; gap: 8px; margin: 6px 0; } .gaset { padding: 8px 10px; border-radius: 14px; background: #160f2e; border: 2px solid #2e2552; } .gaset.ev { border-color: var(--sc); }
+  .gaset .gsh { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; } .gaset .gsh span { font-size: 12px; color: var(--mute); }
+  .gaset .gapool { align-items: center; margin: 4px 0 0; } .gaset .gapool .mbtn { width: auto; flex: 0 0 auto; margin: 0; padding: 6px 12px; min-height: 0; } .gaset .gapool .mbtn:first-of-type { margin-left: auto; }
+  .gaset.ready { border-color: #ffd27a; box-shadow: 0 0 0 2px rgba(255,210,122,.25); } .gaset.done .gsh b::after { content: ' ✓'; color: #7be08a; }
   .dklist { display: grid; gap: 6px; margin: 8px 0; } .dkrow { display: grid; grid-template-columns: 76px 1fr auto; gap: 8px; align-items: center; padding: 8px; border-radius: 12px; background: #1c1538; border: 2px solid var(--plum); }
   .dkrow span { display: flex; align-items: center; gap: 4px; font-size: 13px; } .dkrow span img { width: 26px; height: 26px; } .dkrow em { font-style: normal; font-size: 12px; opacity: .7; } .dkrow.done { opacity: .55; }
   .dkdecor { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 10px; } .dkdecor span { display: grid; justify-items: center; width: 64px; font-size: 10px; text-align: center; } .dkdecor img { width: 40px; height: 40px; }

@@ -1591,3 +1591,10 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   img/runner_walk.webp is the 8 frames side by side at the still's size (232x420 each). art.js WALKS lists the
   pictures that have a cycle; drawPic plays it (WALK_MS per frame) whenever the pose is walking, instead of the
   hop-and-tilt waddle. Others still waddle until they get their own cycle. Asset ids: img/spritecook-assets.json.
+- 0.81.8 (owner: "Hairstyle and eye are basically useless in this game now with these new character looks. The capsule
+  machine is basically lame now" -> chose "remove them" and "painted outfit sets"): the capsule machine no longer gives
+  D.LOOKUN hair / eye / face / mouth unlocks (the painted creator picks those freely). Each one a save already won comes
+  back once as a token (gacha.lookRefund). The machine's line is now shown as 12 outfit sets (gacha.js SETS: 10 regular
+  sets + Harvest and Christmas morning, which show while their event runs or once complete), one piece per slot where
+  possible so a set is wearable. A complete set pays once: 2 tokens (1 for 2-piece sets) + caps by rarity (c 20, r 40,
+  e 70, l 120 each); Claim on the set. Wear puts on every owned piece of the set (one per slot). SV.gacha.sets = { id: time }.
