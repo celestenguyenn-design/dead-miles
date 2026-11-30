@@ -1483,6 +1483,15 @@ const ART = (() => {
     // picture: a hop each step, a tilt to the side of the stepping foot, and a small squash as the feet land.
     // The step comes from the pose's leg swing (legF / legB), the same numbers that drive the drawn rigs.
     const lf = (pp.legF && pp.legF.r) || 0, lb = (pp.legB && pp.legB.r) || 0, st = Math.min(1, Math.max(Math.abs(lf), Math.abs(lb)) / .42);
+    // 0.81.8 (owner: "the walking is horrible"): a picture with a SpriteCook walk cycle (WALKS) plays its frames
+    // while it walks instead of the waddle. Frames are the same size and aspect as the still picture.
+    const wk = st > .03 && im.walk && im.walk.ok ? im.walk : null;
+    if (wk) {
+      const n = wk.n, fw = wk.im.width / n, fi = Math.floor(performance.now() / WALK_MS) % n;
+      ctx.drawImage(wk.im, fi * fw, 0, fw, wk.im.height, -w / 2, -h + 2 * scale + pad, w, h);
+      if (pose.flash > 0) { ctx.globalAlpha *= Math.min(1, pose.flash) * .75; ctx.drawImage(tinted(wk.im, pose.flashRed ? '#ff4a3a' : '#ffffff'), fi * fw, 0, fw, wk.im.height, -w / 2, -h + 2 * scale + pad, w, h); }
+      ctx.restore(); return;
+    }
     if (st > .03) {
       const hop = st * h * .045, land = 1 - st, tilt = (lf - lb) * .09 * (flip ? -1 : 1);
       ctx.save(); ctx.rotate(tilt); ctx.scale(1 + land * .035, 1 - land * .035);
@@ -1493,7 +1502,10 @@ const ART = (() => {
   }
   // 0.72 hand-picked illustrations (img/*.webp, made with SpriteCook): loaded once, null until ready
   const IMGS = {};
-  function img(name) { let e = IMGS[name]; if (!e) { e = IMGS[name] = { ok: false, im: new Image() }; e.im.onload = () => { e.ok = true; }; e.im.src = 'img/' + name + '.webp'; } return e.ok ? e.im : null; }
+  // 0.81.8: SpriteCook walk cycles - img/<name>_walk.webp, n frames side by side (SpriteCook asset ids in img/spritecook-assets.json)
+  const WALKS = { runner: 8 }, WALK_MS = 105;
+  function img(name) { let e = IMGS[name]; if (!e) { e = IMGS[name] = { ok: false, im: new Image() }; e.im.onload = () => { e.ok = true; }; e.im.src = 'img/' + name + '.webp';
+    if (WALKS[name]) { const wk = e.im.walk = { ok: false, n: WALKS[name], im: new Image() }; wk.im.onload = () => { wk.ok = true; }; wk.im.src = 'img/' + name + '_walk.webp'; } } return e.ok ? e.im : null; }
   // the SpriteCook girl stands in for the player only when the chosen look matches her (pink hair + pink hoodie)
   const pinkGirl = lk => !!(lk && lk.hairC === 4 && (lk.coat === 6 || lk.coat === 7));
   ['dot', 'you', 'wince0', 'wince1', 'wince3', 'zombie', 'lena', 'cat0', 'cat1', 'cat2', 'cat3', 'dog0', 'dog1', 'dog2', 'dog3',

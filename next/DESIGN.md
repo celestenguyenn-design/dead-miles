@@ -1586,3 +1586,8 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   coat, tux jacket + bow tie, denim pockets). OUTFIT_COL gives the shirt under apron / overalls / tux / lab coat its
   colour. build.py clips every top at the hips (rows < 1100): no more dark stains on the legs. Hats (27), face (9),
   neck (8) and back (11) items all draw too, so all 70 wardrobe pieces show.
+- 0.81.8 (owner: "can we use sprite cook to animate ... cus the walking is horrible"): the first SpriteCook walk cycle.
+  The runner zombie (img/runner.webp) was uploaded to SpriteCook and animated (frame-engine-v1.1, 8 frames);
+  img/runner_walk.webp is the 8 frames side by side at the still's size (232x420 each). art.js WALKS lists the
+  pictures that have a cycle; drawPic plays it (WALK_MS per frame) whenever the pose is walking, instead of the
+  hop-and-tilt waddle. Others still waddle until they get their own cycle. Asset ids: img/spritecook-assets.json.

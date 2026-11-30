@@ -1,0 +1,4 @@
+{
+  "runner": { "asset_id": "23e23ca9-7cb9-429f-b5f0-3e02d6a31a1a", "label": "runner zombie (source, 2x upload of runner.webp)" },
+  "runner_walk": { "asset_id": "d8516258-e24d-4c39-bf30-2a7030f36007", "sha12": "73e2339d1e76", "label": "runner zombie walk cycle, 8 frames" }
+}
