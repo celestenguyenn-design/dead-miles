@@ -11,7 +11,7 @@ const ART = (() => {
   };
   // The wob filter region is relative to each element's bbox by default; give it a fixed
   // user-space region so separately rendered parts keep identical wobble and are not clipped.
-  const DEFS = '<filter id="soft" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".8"/><feComponentTransfer><feFuncR type="linear" slope=".93" intercept=".06"/><feFuncG type="linear" slope=".93" intercept=".05"/><feFuncB type="linear" slope=".93" intercept=".05"/></feComponentTransfer></filter>' + S.defs.replace(/<filter id="wob"[^>]*>/, '<filter id="wob" filterUnits="userSpaceOnUse" x="-140" y="-330" width="320" height="380">');
+  const DEFS = '<filter id="rich" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="1.08"/></filter><filter id="soft" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values=".8"/><feComponentTransfer><feFuncR type="linear" slope=".93" intercept=".06"/><feFuncG type="linear" slope=".93" intercept=".05"/><feFuncB type="linear" slope=".93" intercept=".05"/></feComponentTransfer></filter>' + S.defs.replace(/<filter id="wob"[^>]*>/, '<filter id="wob" filterUnits="userSpaceOnUse" x="-140" y="-330" width="320" height="380">');
   const VB = { x: -82, y: -300, w: 172, h: 308 };   // 0.71: taller for the bigger chibi heads (was y -266, h 274)   // tall enough for bunny ears and the pilgrim hat
 
   // ---------- character rigs ----------
@@ -60,6 +60,23 @@ const ART = (() => {
     c.getContext('2d').drawImage(im, 0, 0, w, h); return c;
   }
 
+  // 0.84: painted light and shade over a rendered player part (rig units -> canvas via VB): warm light from the upper left,
+  // a cool shadow toward the lower right and the feet, a soft glow on the face side, like the SpriteCook pictures
+  function paintShade(cv, res) {
+    const W = cv.width, H = cv.height, X = u => (u - VB.x) * res, Y = v => (v - VB.y) * res;
+    const layer = (mode, paint) => {   // a gradient clipped to the part's own shape, blended in with mode
+      const t = document.createElement('canvas'); t.width = W; t.height = H; const g = t.getContext('2d');
+      paint(g); g.globalCompositeOperation = 'destination-in'; g.drawImage(cv, 0, 0);
+      const x = cv.getContext('2d'); x.save(); x.globalCompositeOperation = mode; x.drawImage(t, 0, 0); x.restore();
+    };
+    layer('multiply', g => {   // shade: lower right and toward the feet, in a warm plum (keeps the colours rich)
+      const v = g.createLinearGradient(0, Y(-110), 0, Y(0)); v.addColorStop(0, 'rgba(255,255,255,0)'); v.addColorStop(1, 'rgba(196,166,190,1)');
+      g.fillStyle = v; g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'multiply';
+      const h = g.createLinearGradient(X(-6), 0, X(34), 0); h.addColorStop(0, 'rgba(255,255,255,1)'); h.addColorStop(1, 'rgba(222,204,220,1)');
+      g.fillStyle = h; g.fillRect(0, 0, W, H);
+    });
+  }
   const rigs = {};
   async function buildRig(key, res, recolor, as, patch) {
     const R = RIGS[key];
@@ -83,7 +100,9 @@ const ART = (() => {
           const iris = f === '#11142f' ? '#6b3f2a' : f;
           return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${iris}" stroke="#11142f" stroke-width="1.1"/>`
             + `<ellipse cx="${cx}" cy="${(cy + ry * .42).toFixed(2)}" rx="${(rx * .72).toFixed(2)}" ry="${(ry * .38).toFixed(2)}" fill="#e2a66c" opacity=".55"/>`
-            + `<ellipse cx="${cx}" cy="${(cy - ry * .05).toFixed(2)}" rx="${(rx * .52).toFixed(2)}" ry="${(ry * .55).toFixed(2)}" fill="#24130e"/>`;
+            + `<ellipse cx="${cx}" cy="${(cy - ry * .05).toFixed(2)}" rx="${(rx * .52).toFixed(2)}" ry="${(ry * .55).toFixed(2)}" fill="#24130e"/>`
+            // 0.84: a painted lash line over the top of the eye with a little flick at the outer corner
+            + `<path d="M${(cx - rx * 1.08).toFixed(2)},${(cy - ry * .35).toFixed(2)} Q${cx},${(cy - ry * 1.42).toFixed(2)} ${(cx + rx * 1.12).toFixed(2)},${(cy - ry * .42).toFixed(2)} l${(rx * .42).toFixed(2)},${(-ry * .22).toFixed(2)}" fill="none" stroke="#24130e" stroke-width="${(rx * .42).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
         });
         L[i] = L[i].replace(/<circle cx="([\d.-]+)" cy="([\d.-]+)" r="([\d.]+)" fill="#ffffff"\s*\/>/g, (m, cx, cy, r) => +cy < -132 && +cy > -146 ? `<circle cx="${cx}" cy="${cy}" r="${(+r * 1.12).toFixed(2)}" fill="#ffffff"/>` : m);
         L[i] = L[i].split('M11.2,-127 Q13.6,-127.9 16,-126.8').join('M10.8,-127.6 Q13.6,-124.4 16.4,-127.4');
@@ -109,13 +128,18 @@ const ART = (() => {
       let outline = colour.replace(/(fill|stroke)="(?!none)[^"]*"/g, '$1="#f6e3bb"');
       // the last colour line may carry the closing tags of the whole group
       colour = colour.replace(/<\/g><\/g><\/g>\s*$/, '');
+      // 0.84 (owner: restyle the drawn player toward the painted SpriteCook look): no hand-drawn wobble and no cream sticker
+      // edge - clean lines, a thin dark-brown rim (the same shapes, a hair down-right) and painted light and shade
+      const pl = key === 'survivor', wob = pl ? x => x : x => `<g filter="url(#wob)">${x}</g>`;
+      if (pl) outline = colour.replace(/(fill|stroke)="(?!none)[^"]*"/g, '$1="#3a2420"');
       const [io, ic] = await Promise.all([
-        loadImg(svgURL(`<g filter="url(#wob)"><g transform="${R.oshift}">${outline}</g></g>`, vb, W, H)),
-        loadImg(svgURL(`<g filter="url(#wob)"><g filter="url(#soft)">${colour}</g></g>`, vb, W, H)),   // 0.72: softer, pastel
+        loadImg(svgURL(wob(`<g transform="${pl ? 'translate(.55 .55)' : R.oshift}">${outline}</g>`), vb, W, H)),
+        loadImg(svgURL(wob(pl ? `<g filter="url(#rich)">${colour}</g>` : `<g filter="url(#soft)">${colour}</g>`), vb, W, H)),   // 0.72: softer, pastel (0.84: the player a touch richer, like the paintings)
       ]);
       const o = toCanvas(io, W, H), red = toCanvas(io, W, H), rc = red.getContext('2d');
       rc.globalCompositeOperation = 'source-in'; rc.fillStyle = '#ff5a48'; rc.fillRect(0, 0, W, H);
-      out.parts[idx] = { name: p.name, pivot: p.pivot, o, c: toCanvas(ic, W, H), r: red };
+      const cc = toCanvas(ic, W, H); if (pl) paintShade(cc, res);
+      out.parts[idx] = { name: p.name, pivot: p.pivot, o, c: cc, r: red };
     }));
     out.byName = {}; out.parts.forEach(p => out.byName[p.name] = p);
     if (key === 'zombie') out.headScale = CHIBI.zHead;

@@ -1628,3 +1628,8 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   hair, hood, eyes, face, mouth, head size, jacket, pants); every hairstyle / eye / face / mouth is open (hasLook = true;
   the capsule machine stopped giving them in 0.81.8). Saves keep their drawn look keys; the painted-creator keys
   (dHair, dTop, dBot, dSkin, dEye) are ignored but kept. doll.js and img/doll stay in the repo, unused.
+- 0.84.0 (owner: yes to restyling the drawn player toward the painted look): art.js buildRig, player only - no hand-drawn
+  wobble filter and no cream sticker edge (a thin dark-brown rim instead: the same shapes, shifted .55 down-right),
+  colours a touch richer (#rich: saturate 1.08 instead of the pastel #soft), painted shading (paintShade: a plum
+  multiply toward the feet and the lower right, clipped to each part), and a lash line with a flick over the round eyes.
+  Zombies and NPC rigs are unchanged (they use SpriteCook pictures anyway).
