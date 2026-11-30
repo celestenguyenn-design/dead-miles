@@ -1450,10 +1450,13 @@ const ART = (() => {
   const curS = () => DM.S || (DM.Game && DM.Game.data && DM.Game.data() && DM.Game.data().survivor);
   // 0.79: 'drawn' (Make your own) and no pick at all are the painted creator character (doll.js), built from her look
   // 0.80 (owner: "remove the characters we can select ... just use those as NPCs"): every player is their own character
-  function playerPic(s) { return 'doll'; }
+  // 0.83 (owner: "I can't update them the way that I want to" -> the split): the player is the drawn, code-built figure
+  // again (any outfit, pose or walk is a code change), while zombies, bosses and NPCs keep their SpriteCook pictures.
+  // null = draw the rig. The painted creator (doll.js) stays in the code, unused.
+  function playerPic(s) { return null; }
   let previewLook;   // the look being edited
   function setPreviewPic(p, lk) { previewPic = p; previewLook = lk; }
-  const mePic = () => previewPic !== undefined ? (previewPic === 'drawn' ? 'doll' : previewPic) : playerPic(curS());
+  const mePic = () => previewPic !== undefined ? (previewPic === 'drawn' ? null : previewPic) : playerPic(curS());
   const meLook = () => previewLook || (curS() && curS().look);
   function picImg(pn, look) { if (!pn) return null; if (pn === 'doll') return ART.doll ? ART.doll(look) : null; return img(pn); }
   // the player's image for the Home scene and portraits (alt: the pink girl's wince pictures)

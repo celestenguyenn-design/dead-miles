@@ -1619,3 +1619,12 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   Arcade night, Backyard campout, Corner store) pay the same one-time prize as outfit sets once every piece has come out
   of the machine (SV.gacha.dec = { key: times won }; placing them is not required). Base decor itself (the canvas art)
   was not repainted: SpriteCook versions would cost credits, so that waits for the owner's go-ahead.
+- 0.83.0 (owner: "I can't update them the way that I want to ... I like the way that the characters look and the zombies
+  look" -> "do whichever you think is best"): the split. The player is the drawn, code-built figure again everywhere
+  (runs, base, Home walking scene, portraits, Edit look, friends' faces): art.js playerPic returns null, so every place
+  falls back to ART.drawRig('survivor'). That gives a real side-on walk on Home (the legs swing in turn) and every
+  wardrobe item / pose / animation is a code change, no new art. Zombies, bosses, Krampus, the turkey, crew, Dot and the
+  NPCs keep their SpriteCook pictures and walk cycles. Edit look shows the drawn options again (lookRows: body, skin,
+  hair, hood, eyes, face, mouth, head size, jacket, pants); every hairstyle / eye / face / mouth is open (hasLook = true;
+  the capsule machine stopped giving them in 0.81.8). Saves keep their drawn look keys; the painted-creator keys
+  (dHair, dTop, dBot, dSkin, dEye) are ignored but kept. doll.js and img/doll stay in the repo, unused.

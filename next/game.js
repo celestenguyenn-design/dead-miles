@@ -16,7 +16,7 @@ var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform
 })();
 /* Bump with every release: also next/version.txt and the ?v= on the scripts in next/index.html. Phones that see a
    newer version.txt save and reload once, so friends do not wait out the GitHub Pages cache. */
-const NEXT_VERSION = '0.82.0';
+const NEXT_VERSION = '0.83.0';
 /* Dead Miles (next) - meta game: save, character creation, steps -> scouted houses, home screen, pack/stash.
    Steps arrive through ONE function: DM.addSteps(n, src) with src 'phone' | 'typed' | 'walk'.
    DM.onlineState is reserved for the account panel (net.js, written separately). */
@@ -1247,7 +1247,8 @@ const NEXT_VERSION = '0.82.0';
   let cre = { name: '', look: ART.LOOK.norm(null), job: 'scavenger', pic: 'drawn' }, creEdit = false, idleRAF = 0;
   const LK = ART.LOOK;
   // 0.26.6: capsule hair / eye unlocks (D.LOOKUN); the free ones always open
-  const hasLook = (kind, v) => { if (kind === 'hair' ? (v < LK.FREE_HAIR || (LK.FREE_HAIR_X || []).includes(v)) : kind === 'eyes' ? LK.FREE_EYES.includes(v) : !D.lookKey(kind, v)) return true; /* 0.57: face / mouth unlocks */ const k = D.lookKey(kind, v), w = SV.survivor && SV.survivor.wardrobe; return !!(k && w && w.looks && w.looks[k]); };
+  // 0.83: the capsule machine no longer gives looks (0.81.8 refunded them), so every hairstyle, eye, face and mouth is open
+  const hasLook = () => true;
   Game.hasLook = hasLook;
   function lookChips(kind, key, names, lk) {
     return `<div class="chips">${names.map((n, i) => { const ok = hasLook(kind, i); return `<button class="chip${lk[key] === i ? ' on' : ''}${ok ? '' : ' locked'}" data-k="${key}" data-v="${i}"${ok ? '' : ' data-lock="1"'}>${ok ? '' : '🔒 '}${n}</button>`; }).join('')}</div>`;
@@ -1283,7 +1284,7 @@ const NEXT_VERSION = '0.82.0';
     return `
       <div class="lrow"><div class="kick">Body</div><div class="chips">${[['f', 'Female'], ['m', 'Male']].map(([v, n]) => `<button class="chip${lk.body === v ? ' on' : ''}" data-k="body" data-v="${v}">${n}</button>`).join('')}</div></div>
       <div class="lrow"><div class="kick">Skin</div>${sw('skin', LK.skins, v => v[0], (v, i) => 'Skin ' + (i + 1))}</div>
-      <div class="lrow"><div class="kick">Hair <span class="lnote">· 🔒 = from the Capsules tab</span></div>${lookChips('hair', 'hair', LK.styles, lk)}</div>
+      <div class="lrow"><div class="kick">Hair</div>${lookChips('hair', 'hair', LK.styles, lk)}</div>
       <div class="lrow"><div class="kick">Hair colour</div>${sw('hairC', LK.hairs, v => v, (v, i) => LK.hairNames[i])}</div>
       <div class="lrow"><div class="kick">Hood${lk.cos && lk.cos.hat ? ' <span class="lnote">· your hat keeps it down</span>' : ''}</div><div class="chips"><button class="chip${lk.hood ? ' on' : ''}" data-k="hood" data-v="1">Up</button><button class="chip${!lk.hood ? ' on' : ''}" data-k="hood" data-v="0">Down</button></div></div>
       <div class="lrow"><div class="kick">Eyes</div>${lookChips('eyes', 'eyes', LK.eyes, lk)}</div>
@@ -1326,7 +1327,7 @@ const NEXT_VERSION = '0.82.0';
         <div class="cprev"><canvas id="cPort" width="260" height="320"></canvas>${ward || cre.pic !== 'drawn' ? '' : '<button class="mbtn sm ghost" id="cRand">Randomise</button>'}</div>
         <div class="cform">${creEdit ? '' : `<label class="kick" for="cName">Name</label>
           <input id="cName" maxlength="16" placeholder="Your name" value="${esc(cre.name)}" autocomplete="off">`}
-          ${ward ? wardrobeHTML(lk) : dollRows(lk)}
+          ${ward ? wardrobeHTML(lk) : lookRows(lk)}
         </div>
       </div>
       ${ward ? '<button class="mbtn big" id="cSave">Done</button>' : creEdit ? '<button class="mbtn big" id="cSave">Save look</button><button class="mbtn big ghost" id="cCancel">Cancel</button>' : `<div class="kick sect">Job</div>
@@ -2468,7 +2469,7 @@ const NEXT_VERSION = '0.82.0';
     // 0.42.1 (owner: "some of my friends still have their name as Survivor"): a character still on the default name takes
     // the account's name (what they typed when they signed up), so friends see who they are
     if ((!s.name || s.name === 'Survivor') && NET.name && NET.name !== 'Survivor') { s.name = String(NET.name).slice(0, 24); Game.save(); }
-    try { NET.publish({ name: s.name, level: D.survLvl(s.xp), job: s.job, scav: Math.round(s.xp), looted: SV.stats.runs, kills: SV.stats.kills, extra: { look: s.look, pic: ART.playerPic(s) === 'doll' ? 'drawn' : ART.playerPic(s), trader: traderLevel(), quests: SV.trader.completed, secrets: SV.stats.secrets, cosmetics: Object.keys(s.wardrobe.own).length, wk: DM.Social ? DM.Social.myWeek() : undefined, wkx: DM.Friends ? DM.Friends.wkx() : undefined } }); } catch (e) { /* offline */ }
+    try { NET.publish({ name: s.name, level: D.survLvl(s.xp), job: s.job, scav: Math.round(s.xp), looted: SV.stats.runs, kills: SV.stats.kills, extra: { look: s.look, pic: 'drawn', trader: traderLevel(), quests: SV.trader.completed, secrets: SV.stats.secrets, cosmetics: Object.keys(s.wardrobe.own).length, wk: DM.Social ? DM.Social.myWeek() : undefined, wkx: DM.Friends ? DM.Friends.wkx() : undefined } }); } catch (e) { /* offline */ }
   }
   Game.onLevel = () => publish();
   // a newer release on the site: save, then reload once (no loop: one try per version per tab session)
