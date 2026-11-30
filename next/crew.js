@@ -153,7 +153,9 @@
       const pool = hid.length && r() < .5 ? hid : clo.length ? clo : hid;
       if (pool.length) npc = { fi: pick(pool, r)[1], seed: (h.seed ^ 0x2545f491) >>> 0 };
     }
-    if (r() < .03 || C.forceStray) {
+    // 0.81.8 (owner: "How do pets work still. I have not found one at all"): was 1 house in 33. Now about 1 in 8 until you
+    // have a pet, then 1 in 14 (strays still only hide under tables, beds, sofas and desks)
+    if (r() < ((((SV() || {}).pets || {}).list || []).length ? .07 : .12) || C.forceStray) {
       const under = L.furn.map((f, i) => [f, i]).filter(([f]) => ['table', 'bed', 'sofa', 'desk', 'coffee', 'cot', 'schooldesk', 'bench'].includes(f.art));
       if (under.length) { const kind = r() < .55 ? 'dog' : 'cat'; stray = { fi: pick(under, r)[1], kind, coat: Math.floor(r() * COATS[kind].length) }; }
     }
@@ -704,7 +706,7 @@
           <div class="cbars"><span>${nx ? `Lv ${lv + 1}: ${Math.floor(p.xp).toLocaleString('en-US')}k/${nx}k of your steps` : 'Max level'}</span><i class="cbar"><i style="width:${nx ? Math.min(100, (p.xp - PLV[lv - 1]) / (nx - PLV[lv - 1]) * 100) : 100}%"></i></i></div>
           ${away ? `<div class="cpast"><b class="bad">${p.hurt ? 'Hurt - resting at home, back tomorrow.' : 'Ran off after a zombie scare - back tomorrow.'}</b></div><div class="cgear"><button class="mbtn sm ghost" data-pheal="${p.id}">🩹 Patch up now · 1 bandage</button></div>` : ''}
           ${p.active ? '<span class="pactive">Comes along on runs</span>' : `<button class="mbtn sm ghost" data-act="${p.id}">Take along</button>`}</div></div>`; }).join('')
-        : '<div class="empty">No strays yet. Dogs and cats hide under beds, tables and sofas (about 1 house in 30). Walk up to one and stand close for a moment, or offer food.</div>'}
+        : '<div class="empty">No strays yet. Dogs and cats hide under beds, tables and sofas (about 1 house in 8 until you have one). Walk up to one and stand close for a moment, or offer food.</div>'}
       ${DM.Life ? DM.Life.memorialWallHTML() : ''}
       <button class="mbtn ghost" id="csClose">Close</button></div>`;
     el.classList.add('on'); el.onclick = e => { if (e.target === el) closeSheet(); };

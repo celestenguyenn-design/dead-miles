@@ -1485,11 +1485,15 @@ const ART = (() => {
     const lf = (pp.legF && pp.legF.r) || 0, lb = (pp.legB && pp.legB.r) || 0, st = Math.min(1, Math.max(Math.abs(lf), Math.abs(lb)) / .42);
     // 0.81.8 (owner: "the walking is horrible"): a picture with a SpriteCook walk cycle (WALKS) plays its frames
     // while it walks instead of the waddle. Frames are the same size and aspect as the still picture.
-    const wk = st > .03 && im.walk && im.walk.ok ? im.walk : null;
+    // Each cycle is loaded the first time its character walks (they are ~200 KB each). pose.walk forces the cycle for
+    // callers that do not pass leg swings (the zombie turkey). Frames keep their own width (a stride is wider).
+    const walking = st > .03 || pose.walk;
+    if (walking && im.walk && !im.walk.im.src) im.walk.im.src = 'img/' + im.walk.name + '_walk.webp?v=' + WALK_V;
+    const wk = walking && im.walk && im.walk.ok ? im.walk : null;
     if (wk) {
-      const n = wk.n, fw = wk.im.width / n, fi = Math.floor(performance.now() / WALK_MS) % n;
-      ctx.drawImage(wk.im, fi * fw, 0, fw, wk.im.height, -w / 2, -h + 2 * scale + pad, w, h);
-      if (pose.flash > 0) { ctx.globalAlpha *= Math.min(1, pose.flash) * .75; ctx.drawImage(tinted(wk.im, pose.flashRed ? '#ff4a3a' : '#ffffff'), fi * fw, 0, fw, wk.im.height, -w / 2, -h + 2 * scale + pad, w, h); }
+      const n = wk.n, fw = wk.im.width / n, fh = wk.im.height, fi = Math.floor(performance.now() / WALK_MS) % n, w2 = fw * h / fh * (pose.sx || 1);
+      ctx.drawImage(wk.im, fi * fw, 0, fw, fh, -w2 / 2, -h + 2 * scale + pad, w2, h);
+      if (pose.flash > 0) { ctx.globalAlpha *= Math.min(1, pose.flash) * .75; ctx.drawImage(tinted(wk.im, pose.flashRed ? '#ff4a3a' : '#ffffff'), fi * fw, 0, fw, fh, -w2 / 2, -h + 2 * scale + pad, w2, h); }
       ctx.restore(); return;
     }
     if (st > .03) {
@@ -1503,9 +1507,12 @@ const ART = (() => {
   // 0.72 hand-picked illustrations (img/*.webp, made with SpriteCook): loaded once, null until ready
   const IMGS = {};
   // 0.81.8: SpriteCook walk cycles - img/<name>_walk.webp, n frames side by side (SpriteCook asset ids in img/spritecook-assets.json)
-  const WALKS = { runner: 8 }, WALK_MS = 105;
+  // 0.81.9 (owner: "update the animations for everything else"): every zombie, boss, crew member and player picture
+  const WALKS = {}, WALK_MS = 105, WALK_V = '1';
+  ['runner', 'zombie', 'shambler', 'bloater', 'screamer', 'armored', 'krampus', 'zturkey', 'boss_ash', 'boss_butcher', 'boss_nurse', 'boss_warden',
+    'wanderer', 'p_runner', 'you', 'courier', 'ama', 'coach', 'sal', 'ray', 'jo', 'fitz', 'mo', 'lena'].forEach(k => { WALKS[k] = 8; });
   function img(name) { let e = IMGS[name]; if (!e) { e = IMGS[name] = { ok: false, im: new Image() }; e.im.onload = () => { e.ok = true; }; e.im.src = 'img/' + name + '.webp';
-    if (WALKS[name]) { const wk = e.im.walk = { ok: false, n: WALKS[name], im: new Image() }; wk.im.onload = () => { wk.ok = true; }; wk.im.src = 'img/' + name + '_walk.webp'; } } return e.ok ? e.im : null; }
+    if (WALKS[name]) { const wk = e.im.walk = { ok: false, n: WALKS[name], name, im: new Image() }; wk.im.onload = () => { wk.ok = true; }; } } return e.ok ? e.im : null; }
   // the SpriteCook girl stands in for the player only when the chosen look matches her (pink hair + pink hoodie)
   const pinkGirl = lk => !!(lk && lk.hairC === 4 && (lk.coat === 6 || lk.coat === 7));
   ['dot', 'you', 'wince0', 'wince1', 'wince3', 'zombie', 'lena', 'cat0', 'cat1', 'cat2', 'cat3', 'dog0', 'dog1', 'dog2', 'dog3',

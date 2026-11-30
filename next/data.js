@@ -450,6 +450,9 @@ window.DM = window.DM || {};
       // 0.24.4: last check when a container opens - a blueprint she already knows (rolled before 0.24.3, or pre-rolled when the
       // house or today's route was made) is swapped for another one she can use, or a pocket watch
       if (k.startsWith('bp_') && D.ITEMS[k] && DM.S && (DM.S.known || []).includes(D.ITEMS[k].bp)) k = D.pickBP(rnd);
+      // 0.81.8 (owner: "if it's a one time why do we keep getting it ... multiple of them we can't even get rid of"): the lockpick
+      // set is a one-time upgrade, so once she has used one a rolled set comes out as a lockpick instead
+      if (k === 'lockset' && DM.S && DM.S.lockset) k = 'lockpick';
       const n = k === 'ammo' ? 2 + Math.floor(rnd() * 4) : k === 'shells' ? 1 + Math.floor(rnd() * 3) :   /* 0.44.1: 9mm 2-5 a find (was 4-12), shells 1-3 */ k === 'arrow' ? 3 + Math.floor(rnd() * 5) : k === 'nails' ? 2 + Math.floor(rnd() * 4) : D.ITEMS[k] && D.ITEMS[k].seed ? 2 + Math.floor(rnd() * 3) : 1;
       if (D.isWeapon(k)) { const f = .45 + rnd() * .5; out.push(D.mkWeapon(k, D.rollQuality(qa ? qa.base : 1.5, qa ? qa.bonus : 0, rnd), f)); continue; }   // 0.19: quality
       const e = out.find(e => e.k === k && D.STACK[k]);

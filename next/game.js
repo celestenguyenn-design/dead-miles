@@ -16,7 +16,7 @@ var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform
 })();
 /* Bump with every release: also next/version.txt and the ?v= on the scripts in next/index.html. Phones that see a
    newer version.txt save and reload once, so friends do not wait out the GitHub Pages cache. */
-const NEXT_VERSION = '0.81.8';
+const NEXT_VERSION = '0.81.9';
 /* Dead Miles (next) - meta game: save, character creation, steps -> scouted houses, home screen, pack/stash.
    Steps arrive through ONE function: DM.addSteps(n, src) with src 'phone' | 'typed' | 'walk'.
    DM.onlineState is reserved for the account panel (net.js, written separately). */
@@ -453,9 +453,16 @@ const NEXT_VERSION = '0.81.8';
   Game.loot = loot;   // 0.18: daily.js starts the daily house through the normal run
   // after a boss fight (boss.js)
   Game.hideMenu = () => hideMenu();
+  // 0.81.8: spare lockpick sets (from before drops stopped, or carried out of a house) become caps - Dot buys them
+  function spareLocksets() {
+    const s = SV && SV.survivor; if (!s || !s.lockset) return;
+    let n = 0; for (const list of [s.pack, s.stash]) for (let i = list.length - 1; i >= 0; i--) if (list[i].k === 'lockset') { n += list[i].n; list.splice(i, 1); }
+    if (!n) return; const caps = n * 30; SV.trader.caps += caps; Game.save();
+    toast(`You already use a lockpick set - Dot bought your ${n} spare${n > 1 ? 's' : ''} for ${caps} caps`, 3.2);
+  }
   Game.afterRun = function (res) {
     SV.stats.kills += Math.max(0, res.kills - (res.boss ? 1 : 0)); if (res.kind === 'down') SV.stats.downs++;
-    Game.save(); publish(); showMenu(); renderHome();
+    spareLocksets(); Game.save(); publish(); showMenu(); renderHome();
   };
 
   // ---------------------------------------------------------------- trader: Auntie Dot, quests, shop, crafting
@@ -503,6 +510,7 @@ const NEXT_VERSION = '0.81.8';
     for (const [k0, n, price, lv, ch] of D.SHOP) {
       if (lv > L || rnd() > ch) continue;
       if (k0 === 'backpack' && T.boughtPack) continue;
+      if (k0 === 'lockset' && SV.survivor && SV.survivor.lockset) continue;   // 0.81.8: a one-time upgrade she already has
       let k = k0;
       if (k0 === 'bp_*') { if (!unknown.length) continue; k = unknown.splice(Math.floor(rnd() * unknown.length), 1)[0]; }
       const sq = D.isWeapon(k) ? (L >= 3 && rnd() < .4 ? 3 : 2) : null;   // 0.19: Dot's weapons are Worn, sometimes Solid from trader level 3
@@ -1431,6 +1439,7 @@ const NEXT_VERSION = '0.81.8';
   function renderHome() { const m = $('#menu'), y = m ? m.scrollTop : 0; renderHome0(); if (m && y) { m.scrollTop = y; requestAnimationFrame(() => { m.scrollTop = y; }); } }   // 0.46.1: a redraw keeps the scroll position
   function renderHome0() {
     if (!SV || !SV.survivor || DM.scene) return;
+    spareLocksets();
     if (DM.WalkFX) DM.WalkFX.tick();   // 0.47: walk finds, gear upkeep, walking caches
     if (DM.Collect) DM.Collect.file();   // 0.53: new collectibles file themselves
     if (DM.Journey) DM.Journey.tick();   // 0.73: towns reached, the weekly radio

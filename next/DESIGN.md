@@ -1598,3 +1598,16 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   sets + Harvest and Christmas morning, which show while their event runs or once complete), one piece per slot where
   possible so a set is wearable. A complete set pays once: 2 tokens (1 for 2-piece sets) + caps by rarity (c 20, r 40,
   e 70, l 120 each); Claim on the set. Wear puts on every owned piece of the set (one per slot). SV.gacha.sets = { id: time }.
+- 0.81.9 (owner: "update the animations for everything else"): SpriteCook walk cycles (frame-engine-v1.1, 8 frames) for
+  all 24 walking pictures: the zombies (zombie, shambler, bloater, screamer, armored, runner), Krampus, the zombie
+  turkey, the four weekly bosses, and every crew / player picture (wanderer, p_runner, you, courier, ama, coach, sal,
+  ray, jo, fitz, mo, lena). img/<name>_walk.webp = 8 frames side by side, 420 tall; a frame keeps its own width
+  (strides are wider than the still). art.js loads a cycle the first time its character walks (~200 KB each,
+  4.8 MB total, so nothing extra at startup). The turkey passes pose.walk (it has no leg swing). Pets still use the
+  drawn rig while moving; the painted creator character still waddles (its layers would each need a cycle).
+  Narrow pictures were padded to 1:2 for SpriteCook. Asset ids in img/spritecook-assets.json.
+- 0.81.9 (owner: "if it's a one time why do we keep getting it ... multiple of them we can't even get rid of"): once a
+  lockpick set is used, rolled sets become lockpicks (D.toStacks), Dot's shop stops offering it, and spares in the
+  pack / stash are bought by Dot for 30 caps each (game.js spareLocksets, on the home screen and after a run).
+- 0.81.9 (owner: "How do pets work still. I have not found one at all"): strays hide in 1 house in 8 until you have a
+  pet (was 1 in 33), then 1 in 14.

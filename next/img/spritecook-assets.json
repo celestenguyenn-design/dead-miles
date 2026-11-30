@@ -1,4 +1,126 @@
 {
-  "runner": { "asset_id": "23e23ca9-7cb9-429f-b5f0-3e02d6a31a1a", "label": "runner zombie (source, 2x upload of runner.webp)" },
-  "runner_walk": { "asset_id": "d8516258-e24d-4c39-bf30-2a7030f36007", "sha12": "73e2339d1e76", "label": "runner zombie walk cycle, 8 frames" }
+ "runner": {
+  "asset_id": "23e23ca9-7cb9-429f-b5f0-3e02d6a31a1a",
+  "label": "runner zombie (source, 2x upload of runner.webp)"
+ },
+ "runner_walk": {
+  "asset_id": "d8516258-e24d-4c39-bf30-2a7030f36007",
+  "sha12": "73e2339d1e76",
+  "label": "runner zombie walk cycle, 8 frames"
+ },
+ "shambler_walk": {
+  "asset_id": "57ff03a4-7997-4f18-85b3-2de857105998",
+  "sha12": "0b0791c07930",
+  "label": "shambler walk cycle, 8 frames"
+ },
+ "bloater_walk": {
+  "asset_id": "5d4aaafc-d908-4bd1-9cec-37d9105da5d6",
+  "sha12": "35c222bcc797",
+  "label": "bloater walk cycle, 8 frames"
+ },
+ "screamer_walk": {
+  "asset_id": "b14b0fab-f09e-4cae-93a0-8c7f064d1d10",
+  "sha12": "7d7d7cef63af",
+  "label": "screamer walk cycle, 8 frames"
+ },
+ "armored_walk": {
+  "asset_id": "3ce07c93-868b-43a7-b3de-8f888a34ae8d",
+  "sha12": "859a2e9d2104",
+  "label": "armored walk cycle, 8 frames"
+ },
+ "krampus_walk": {
+  "asset_id": "59967718-86ea-4f24-bf06-12afadf99fbf",
+  "sha12": "ab2d39aed533",
+  "label": "krampus walk cycle, 8 frames"
+ },
+ "zombie_walk": {
+  "asset_id": "8c6e65a8-84a7-4cf1-ae5f-2905fd1539f4",
+  "sha12": "cc035ab10de2",
+  "label": "zombie walk cycle, 8 frames"
+ },
+ "zturkey_walk": {
+  "asset_id": "6b7b7fc6-19dc-4107-aeaf-b7fae14c1392",
+  "sha12": "d0d8a6608bd6",
+  "label": "zturkey walk cycle, 8 frames"
+ },
+ "boss_ash_walk": {
+  "asset_id": "14bac560-abf0-40ea-b15f-c4f127bddedc",
+  "sha12": "f3d55768edef",
+  "label": "boss_ash walk cycle, 8 frames"
+ },
+ "boss_butcher_walk": {
+  "asset_id": "e8b9dbd7-cdeb-421c-86d0-def53f10bc2c",
+  "sha12": "231e38461d28",
+  "label": "boss_butcher walk cycle, 8 frames"
+ },
+ "boss_nurse_walk": {
+  "asset_id": "3878b583-0707-4d17-99e0-adbb077ca08e",
+  "sha12": "d09b66895ae0",
+  "label": "boss_nurse walk cycle, 8 frames"
+ },
+ "boss_warden_walk": {
+  "asset_id": "34ffcf62-51c8-46e3-84fb-bd7466fc003a",
+  "sha12": "d5bea760295a",
+  "label": "boss_warden walk cycle, 8 frames"
+ },
+ "wanderer_walk": {
+  "asset_id": "bf36c275-88eb-40e4-bda1-0c8f8ab1c201",
+  "sha12": "d4ae079407bb",
+  "label": "wanderer walk cycle, 8 frames"
+ },
+ "p_runner_walk": {
+  "asset_id": "c62ce884-abdf-40e2-b54a-dc7d59f391cf",
+  "sha12": "a1cd847e52ef",
+  "label": "p_runner walk cycle, 8 frames"
+ },
+ "you_walk": {
+  "asset_id": "0f29dde5-70f2-4aa3-96b1-c89d103778a6",
+  "sha12": "f58d281b6a66",
+  "label": "you walk cycle, 8 frames"
+ },
+ "courier_walk": {
+  "asset_id": "aab23430-568f-4e5f-8ed2-f0b87f9a1d3f",
+  "sha12": "24a9b23edbc1",
+  "label": "courier walk cycle, 8 frames"
+ },
+ "ama_walk": {
+  "asset_id": "86924b6a-b42d-41ce-a5ce-bc4a98fdc09d",
+  "sha12": "f1c14458ac72",
+  "label": "ama walk cycle, 8 frames"
+ },
+ "coach_walk": {
+  "asset_id": "5a3ad96e-d8d8-424a-b93f-aa62ce01f76b",
+  "sha12": "8414fa3e819f",
+  "label": "coach walk cycle, 8 frames"
+ },
+ "sal_walk": {
+  "asset_id": "63b1ced5-fb5a-4674-beaf-f470924c04c1",
+  "sha12": "f06fa9074333",
+  "label": "sal walk cycle, 8 frames"
+ },
+ "ray_walk": {
+  "asset_id": "9b781dc6-fb13-4c30-afbf-bb720c38fe31",
+  "sha12": "247c0241de7f",
+  "label": "ray walk cycle, 8 frames"
+ },
+ "jo_walk": {
+  "asset_id": "3de82f9c-697f-43bb-afcb-627d21ce056d",
+  "sha12": "19ec81b12fe8",
+  "label": "jo walk cycle, 8 frames"
+ },
+ "fitz_walk": {
+  "asset_id": "4fcd9ed8-ac7a-4ab0-98f2-47f98e6b3c7f",
+  "sha12": "c67c3f5a6945",
+  "label": "fitz walk cycle, 8 frames"
+ },
+ "mo_walk": {
+  "asset_id": "702de51c-c07c-4086-b472-eeeaed77401f",
+  "sha12": "d1638e764c76",
+  "label": "mo walk cycle, 8 frames"
+ },
+ "lena_walk": {
+  "asset_id": "7abb1bc3-05f7-41d5-84f0-6a5f8cd31f6a",
+  "sha12": "90ec1f8d9c1f",
+  "label": "lena walk cycle, 8 frames"
+ }
 }
