@@ -19,8 +19,9 @@ window.DM = window.DM || {};
     crate_med: { n: 'First-aid box', i: 'crate_med', tag: 'Dot pays well for it' },
     // 0.72.4 (owner: "we should be able to craft medkits with bandages and painkillers"): one tap, one slot, a big heal
     medkit: { n: 'Medkit', i: 'medkit', use: 'Use', hp: 100, tag: 'heals 100 HP' },
+    pettreat: { n: 'Pet treat', i: 'pettreat', petfood: 1, tag: 'give one to a pet at home (Crew & pets): +5k steps of pet XP, once a day' },   // 0.85
   });
-  D.STACK.medkit = 5;
+  D.STACK.medkit = 5; D.STACK.pettreat = 12;
   Object.assign(D.VALUE, { crate_ration: 24, crate_snack: 14, crate_med: 30, medkit: 14 });
   const S = '#11142f';
   const crate = (lid, mark) => `<rect x="-24" y="-14" width="48" height="34" rx="3" fill="#b07a4a" stroke="${S}" stroke-width="2.8"/><rect x="-26" y="-22" width="52" height="10" rx="2" fill="${lid}" stroke="${S}" stroke-width="2.6"/>
@@ -30,12 +31,14 @@ window.DM = window.DM || {};
     crate_snack: crate('#f07b3c', `<path d="M-8,-9 h16 l-2,16 h-12 Z" fill="#e0b94a" stroke="${S}" stroke-width="1.8"/><circle cx="0" cy="-1" r="3" fill="#d9483a"/>`),
     medkit: `<rect x="-24" y="-16" width="48" height="36" rx="6" fill="#d9483a" stroke="${S}" stroke-width="2.8"/><path d="M-9,-16 v-6 h18 v6" fill="none" stroke="${S}" stroke-width="2.8"/>
       <rect x="-20" y="-12" width="40" height="6" rx="3" fill="#ff8a7a"/><path d="M0,-6 v20 M-10,4 h20" stroke="#f6e3bb" stroke-width="6" stroke-linecap="round"/>`,
+    pettreat: `<g transform="rotate(-18)"><path d="M-20,-6 a7,7 0 1 1 6,-8 h28 a7,7 0 1 1 6,8 a7,7 0 1 1 -6,8 h-28 a7,7 0 1 1 -6,-8 z" fill="#e8c48a" stroke="${S}" stroke-width="2.6"/><path d="M-12,-3 h24" stroke="#c99a5a" stroke-width="2" stroke-linecap="round"/></g>`,
     crate_med: crate('#f6e3bb', `<rect x="-9" y="-9" width="18" height="16" rx="2" fill="#f6e3bb" stroke="${S}" stroke-width="1.8"/><path d="M0,-6 v10 M-5,-1 h10" stroke="#d9483a" stroke-width="3.2"/>`),
   });
   // auto = Crafting level that teaches it
   const R = {
     crate_ration: { out: ['crate_ration', 1], in: { beans: 3, water: 3 }, n: 'Ration crate (sell to Dot, 24 caps)', auto: 1 },
     crate_snack: { out: ['crate_snack', 1], in: { snack: 4, drink: 2 }, n: 'Snack crate (sell to Dot, 14 caps)', auto: 1 },
+    pettreat: { out: ['pettreat', 3], in: { beans: 1, snack: 1 }, n: 'Pet treats (3)', auto: 1 },   // 0.85
     dc_crates: { out: ['d_crates', 1], in: { wood: 2, nails: 4 }, n: 'Stacked crates (decor)', auto: 1 },
     dc_flowers: { out: ['d_flowers', 1], in: { wood: 2, nails: 4, herbs: 1 }, n: 'Flower box (decor)', auto: 1 },
     dc_bench: { out: ['d_bench', 1], in: { wood: 4, nails: 8 }, n: 'Park bench (decor)', auto: 2 },

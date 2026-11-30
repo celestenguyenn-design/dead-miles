@@ -155,9 +155,12 @@
     }
     // 0.81.8 (owner: "How do pets work still. I have not found one at all"): was 1 house in 33. Now about 1 in 8 until you
     // have a pet, then 1 in 14 (strays still only hide under tables, beds, sofas and desks)
-    if (r() < ((((SV() || {}).pets || {}).list || []).length ? .07 : .12) || C.forceStray) {
+    // 0.85 (owner: "keep it rare but make it easier to find if it's in the house, what if I missed it"): a stray you left
+    // behind follows you - it hides in your next house (SV.pets.follow, up to 3 houses, then it wanders off)
+    const fol = ((SV() || {}).pets || {}).follow;
+    if (fol || r() < ((((SV() || {}).pets || {}).list || []).length ? .07 : .12) || C.forceStray) {
       const under = L.furn.map((f, i) => [f, i]).filter(([f]) => ['table', 'bed', 'sofa', 'desk', 'coffee', 'cot', 'schooldesk', 'bench'].includes(f.art));
-      if (under.length) { const kind = r() < .55 ? 'dog' : 'cat'; stray = { fi: pick(under, r)[1], kind, coat: Math.floor(r() * COATS[kind].length) }; }
+      if (under.length) { const kind = fol ? fol.kind : r() < .55 ? 'dog' : 'cat'; stray = { fi: pick(under, r)[1], kind, coat: fol ? fol.coat : Math.floor(r() * COATS[kind].length), follow: fol ? 1 : 0 }; }
     }
     // 0.27: someone who needs help (npcq.js) - never where a survivor is hiding
     let nq = null;
@@ -274,6 +277,7 @@
   };
   const bark = () => { if (!SFX.ac) return; SFX.tone('square', 560, 360, .09, .05); SFX.tone('square', 600, 380, .09, .05, .14); };
   const meow = () => { if (!SFX.ac) return; SFX.tone('triangle', 640, 900, .16, .05); SFX.tone('triangle', 900, 560, .22, .05, .16); };
+  const whine = () => { if (!SFX.ac) return; SFX.tone('sine', 820, 620, .22, .045); SFX.tone('sine', 760, 560, .26, .04, .28); };
   const yelp = () => { if (!SFX.ac) return; SFX.tone('triangle', 900, 1300, .12, .06); };
 
   // ---------------------------------------------------------------- in-run sheets (#msheet, the game pauses underneath)
@@ -313,9 +317,27 @@
     O.sprites = g => (o.sprites ? o.sprites(g) : []).concat(sprites(g));
     O.onAlert = z => { if (o.onAlert) o.onAlert(z); onAlert(z); };
     O.quiet = () => (o.quiet ? o.quiet() : 1) * C.quiet();
-    const ex = o.onExit; O.onExit = res => { R = null; close(); if (ex) ex(res); };
+    const ex = o.onExit; O.onExit = res => { strayMissed(); petFetch(res); R = null; close(); if (ex) ex(res); };
     return O;
   };
+  // 0.85: leaving a house with the stray still hiding - it slips out after you and hides in your next house (3 tries)
+  // 0.85: Fetch - from level 2, the pet that came along sometimes carries something home from the house (straight to the stash)
+  const FETCH = { dog: [['scrap', 1], ['cloth', 1], ['nails', 3], ['wood', 1], ['tape', 1], ['bandage', 1], ['snack', 1], ['lockpick', 1], ['battery', 1]],
+    cat: [['cloth', 1], ['snack', 1], ['tape', 1], ['battery', 1], ['jewelry', 1], ['lockpick', 1], ['pettreat', 1]] };
+  function petFetch(res) {
+    const pe = R && R.pet; if (!pe || pe.st === 'flee' || R.kind !== 'house' || !res || res.kind === 'down') return;
+    const lv = C.plv(pe.rec); if (lv < 2 || Math.random() > .2 + .06 * lv) return;
+    const L = FETCH[pe.rec.kind].filter(([k]) => D.ITEMS[k]), [k, n] = L[Math.floor(Math.random() * L.length)];
+    G().routeApi.toStash([{ k, n }]); G().save();
+    setTimeout(() => { toast(`${pe.rec.name} trots home with ${n > 1 ? n + ' ' : 'a '}${D.ITEMS[k].n.toLowerCase()} in ${pe.rec.kind === 'dog' ? 'his' : 'her'} mouth (in your stash)`, 3); if (pe.rec.kind === 'cat') meow(); else bark(); }, 2800);
+  }
+  function strayMissed() {
+    const s = R && R.stray, v = SV(); if (!s || s.st !== 'hide' || R.kind !== 'house' || !v || !v.pets) return;
+    const n = (v.pets.follow && v.pets.follow.n || 0) + 1;
+    if (n > 3) { v.pets.follow = null; G().save(); setTimeout(() => toast(`The ${s.pet.kind} that kept following you has wandered off. Maybe another one turns up.`, 3), 900); return; }
+    v.pets.follow = { kind: s.pet.kind, coat: s.pet.coat, n }; G().save();
+    setTimeout(() => toast(`🐾 The ${s.pet.kind} you heard slipped out after you. It'll be hiding in your next house - listen for it.`, 3.4), 900);
+  }
   function init(g) {
     if (R.init) return; R.init = true;
     const p = g.p;
@@ -341,7 +363,7 @@
     }
     if (R.straySpec) {
       const f = g.furn[R.straySpec.fi];
-      if (f) R.stray = { pet: { kind: R.straySpec.kind, coat: R.straySpec.coat, name: '' }, x: f.x + f.w / 2, y: f.y + f.h - 2, room: f.room, trust: 0, scaredT: 0, st: 'hide', t: 0, a: 1, flip: false, ph: 0, vx: 0, vy: 0, hw: 7, hh: 5, f };
+      if (f) R.stray = { pet: { kind: R.straySpec.kind, coat: R.straySpec.coat, name: '' }, x: f.x + f.w / 2, y: f.y + f.h - 2, room: f.room, trust: 0, scaredT: 0, st: 'hide', t: 0, a: 1, flip: false, ph: 0, vx: 0, vy: 0, hw: 7, hh: 5, f, followed: R.straySpec.follow };
     }
     if (R.kind === 'base') {
       const Y = R.extra.yard || { x0: 3, x1: 17, y0: 13, y1: 23 };
@@ -378,6 +400,7 @@
         pe.inv = Math.max(0, pe.inv - dt); if (pe.hurtT > 0) DM.House.move(pe, pe.vx * dt, pe.vy * dt); pe.hurtT = Math.max(0, pe.hurtT - dt);
         if (!pe.inv) for (const z of g.zs) if (!z.dead && (z.st === 'lunge' || z.bst === 'charge') && dist(z, pe) < .7 * T) { petHurt(pe, z, z.bst === 'charge' ? 18 : 10); break; }
         if (R.pet && pe.rec.kind === 'dog' && R.kind === 'house') sniff(dt, g, pe);
+        if (R.pet && pe.rec.kind === 'cat' && R.kind === 'house') catSense(dt, g, pe);
       }
     }
     if (R.mate) mateTick(dt, g);
@@ -484,6 +507,18 @@
     pe.barkT = 1.1; bark();
     if (!R.barked) { R.barked = 1; toast(`${pe.rec.name} barks - something spotted you!`, 1.8); }
   }
+  // 0.85 (owner: "add more things"): cats sense danger the way dogs sniff out loot - a sleeping or still zombie close to
+  // her gets a hiss and a purple mark over it for a few seconds (more often at higher levels), before she walks into it
+  function catSense(dt, g, pe) {
+    if (R.hissZ) { R.hissLeft -= dt; const z = R.hissZ; if (z.dead || R.hissLeft <= 0 || (z.st !== 'sleep' && z.st !== 'idle')) R.hissZ = null; else if (Math.random() < dt * 6) g.parts.push({ x: z.x + (Math.random() - .5) * 20, y: z.y, z: 30 + Math.random() * 40, vx: 0, vy: 0, vz: 14, g: 0, life: 1.1, max: 1.1, col: 'rgba(185,140,240,.9)', size: 2.2, mote: 1 }); return; }
+    R.hissT = (R.hissT == null ? 4 : R.hissT) - dt; if (R.hissT > 0) return;
+    const lv = C.plv(pe.rec); R.hissT = 9 - lv;
+    const z = g.zs.filter(z => !z.dead && !z.catSeen && (z.st === 'sleep' || z.st === 'idle') && dist(z, g.p) < (4 + .5 * lv) * T && DM.House.fogOf(z.room != null ? z.room : '') < .9).sort((a, b) => dist(a, g.p) - dist(b, g.p))[0];
+    if (!z) return;
+    z.catSeen = 1; R.hissZ = z; R.hissLeft = 5; pe.barkT = .9; hiss();
+    if (!R.hissed) { R.hissed = 1; toast(`${pe.rec.name} arches and hisses - a zombie ${z.st === 'sleep' ? 'is sleeping' : 'is lurking'} close by`, 2.4); }
+  }
+  const hiss = () => { if (!SFX.ac) return; SFX.tone('sawtooth', 1400, 900, .28, .025); };
   function sniff(dt, g, pe) {
     if (R.sniffF) { // sparkles on the container for a while
       R.sniffLeft -= dt; const f = R.sniffF;
@@ -530,6 +565,17 @@
     const s = R.stray, p = g.p; s.t += dt;
     if (s.st === 'leave') { s.a = Math.max(0, s.a - dt * .7); if (s.a <= 0) R.stray = null; return; }
     s.scaredT = Math.max(0, s.scaredT - dt);
+    // 0.85: it makes itself heard - a meow / whimper soon after you walk in, then every ~15 s until you find it. The first
+    // says a stray is in the house; after that it names the room.
+    if (s.st === 'hide' && s.trust < .6) {
+      s.callT = (s.callT == null ? 3.5 : s.callT) - dt;
+      if (s.callT <= 0) {
+        s.callT = 13 + Math.random() * 5; s.calls = (s.calls || 0) + 1; if (s.pet.kind === 'cat') meow(); else whine();
+        const L0 = DM.House.L, rn = L0 && L0.rooms && L0.rooms[s.room] && L0.rooms[s.room].name, cat = s.pet.kind === 'cat', here = DM.House.fogOf(s.room) < .55;
+        if (s.calls === 1) toast(`🐾 A soft ${cat ? 'meow' : 'whimper'} from somewhere... a stray is hiding in this house${s.followed ? ' - the one that followed you' : ''}.`, 3.2);
+        else if (!here && rn && s.calls % 2 === 0) toast(`🐾 The ${cat ? 'meowing' : 'whimpering'} is coming from the ${rn.toLowerCase()}`, 2.4);
+      }
+    }
     const vis = DM.House.fogOf(s.room) < .55; if (!vis) return;
     const d = dist(s, p), spd = Math.hypot(p.vx, p.vy);
     // 0.26.10 (owner: "we cant approach slowly because its auto run"): near a hiding stray she walks instead of running
@@ -551,8 +597,8 @@
     if (food) { const i = DM.House.G.pack.findIndex(e => D.ITEMS[e.k].use === 'Eat'); if (i >= 0) { const e = DM.House.G.pack[i], nm = D.ITEMS[e.k].n.toLowerCase(); if (!--e.n) DM.House.G.pack.splice(i, 1); toast(`You set down some ${nm}...`, 1.4); } }
     if (s.pet.kind === 'cat') meow(); else bark();
     s.st = 'out'; s.y += 10;
-    if (pets().length >= C.MAX_PETS) { s.st = 'leave'; toast(`You already look after ${C.MAX_PETS} strays. This one licks your hand and trots off.`, 2.8); return; }
-    const pt = adopt(s.pet.kind, s.pet.coat); pt.src = 'house'; s.st = 'leave';   // 0.66: earned (see the free-pet fix in game.js migrate)
+    if (pets().length >= C.MAX_PETS) { s.st = 'leave'; SV().pets.follow = null; toast(`You already look after ${C.MAX_PETS} strays. This one licks your hand and trots off.`, 2.8); return; }
+    const pt = adopt(s.pet.kind, s.pet.coat); pt.src = 'house'; s.st = 'leave'; SV().pets.follow = null;   // 0.66: earned (see the free-pet fix in game.js migrate)
     namePet(pt, true);
   }
   const hasFood = () => DM.House.G && DM.House.G.pack.some(e => D.ITEMS[e.k] && D.ITEMS[e.k].use === 'Eat');
@@ -560,7 +606,7 @@
     const K = COATS[pt.kind][pt.coat];
     panel(`<div class="kick">${isNew ? 'A stray trusts you' : 'Your ' + pt.kind}</div><div class="dlg"><canvas id="petPort" width="160" height="120"></canvas>
       <div class="dtext"><h3>${isNew ? (pt.kind === 'dog' ? 'A scruffy dog' : 'A scrappy cat') : esc(pt.name)}</h3><div class="drole">${K.n} ${pt.kind}</div>
-      <p class="mp">${pt.kind === 'dog' ? 'Barks when a zombie spots you, and now and then sniffs out a container with something good.' : 'Makes your footsteps quieter, and some mornings brings you a little present.'}</p></div></div>
+      <p class="mp">${pt.kind === 'dog' ? 'Barks when a zombie spots you, and now and then sniffs out a container with something good.' : 'Makes your footsteps quieter, hisses at sleeping zombies before you stumble into them, and some mornings brings you a little present.'}</p></div></div>
       <label class="kick" for="petName">Name</label>
       <input id="petName" class="namein" maxlength="14" value="${esc(pt.name)}" autocomplete="off" autocapitalize="words" spellcheck="false">
       <button class="mbtn" id="petOk">${isNew ? 'Welcome home' : 'Save name'}</button>${isNew ? `<p class="mp small">${pets().length > 1 ? 'It goes to your base. Pick who comes along in the Crew sheet at home.' : 'It follows you on runs and at the base.'}</p>` : ''}`);
@@ -626,6 +672,12 @@
       out.push({ k: s.st === 'hide' ? s.f.y + s.f.h + 1 : s.y, draw: c => {
         if (s.st === 'hide') {
           drawPet(c, s.pet, s.x, s.y + 6, { peek: s.scaredT ? .9 : Math.max(0, .9 - s.trust), scared: s.scaredT > 0, stray: true, t: g.t, sc: 1.1 });
+          if (s.trust < .6 && DM.House.G && DM.House.G.visited[s.room]) {   // 0.85: a paw badge over the hiding spot, so it can't be walked past
+            const by = Math.min(s.y - 40, s.f.y - 12) + Math.sin(g.t * 3) * 3;
+            c.save(); c.beginPath(); c.arc(s.x, by, 11, 0, 6.28); c.fillStyle = '#fff6e6'; c.fill(); c.lineWidth = 2; c.strokeStyle = '#f07aa8'; c.stroke();
+            c.beginPath(); c.moveTo(s.x - 4, by + 9); c.lineTo(s.x, by + 15); c.lineTo(s.x + 4, by + 9); c.fillStyle = '#fff6e6'; c.fill();
+            c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🐾', s.x, by + 1); c.restore();
+          }
           if (s.trust > 0) { const w = 30, x = s.x - w / 2, y = s.y - 30; ART.rr(c, x - 1, y - 1, w + 2, 6, 3); c.fillStyle = P.INK; c.fill(); ART.rr(c, x, y, w * s.trust, 4, 2); c.fillStyle = s.trust >= .6 ? '#f07aa8' : P.MUTE; c.fill(); }
         } else drawPet(c, s.pet, s.x, s.y, { t: g.t, alpha: s.a, happy: true, heart: 1, stray: true, sc: 1.1 });
       } });
@@ -699,12 +751,13 @@
           <button class="linkbtn" data-dis="${m.id}">Dismiss</button></div></div>`; }).join('')
         : '<div class="empty">No crew yet. About 1 house in 25 has someone hiding in a closet or a secret room - more in mansions and police stations.</div>'}
       <div class="kick sect">Strays · ${pl.length}/${C.MAX_PETS}</div>
-      ${pl.length ? pl.map(p => { const lv = C.plv(p), nx = PLV[lv] || null, away = p.away && p.away >= dayNo(); return `<div class="crow pet${p.active ? ' act' : ''}">
+      ${pl.length ? pl.map(p => { const lv = C.plv(p), nx = PLV[lv] || null, away = p.away && p.away >= dayNo(); return `<div class="crow pet${p.active ? ' pon' : ''}">
         <canvas data-pp="${p.id}" width="96" height="72"></canvas>
         <div class="cinfo"><div class="cname"><b>${esc(p.name)}</b><button class="linkbtn inl" data-ren="${p.id}">rename</button></div><div class="crole">${COATS[p.kind][p.coat].n} ${p.kind} · Lv ${lv}</div>
-          <div class="cperk">${p.kind === 'dog' ? `Barks when a zombie spots you · sniffs out good containers${lv > 1 ? ' (more often)' : ''}` : `Footsteps ${Math.round((.15 + .03 * lv) * 100)}% quieter · ${30 + 5 * lv}% chance of a morning present`}</div>
+          <div class="cperk">${p.kind === 'dog' ? `Barks when a zombie spots you · sniffs out good containers${lv > 1 ? ' (more often)' : ''}` : `Footsteps ${Math.round((.15 + .03 * lv) * 100)}% quieter · hisses at sleeping zombies nearby · ${30 + 5 * lv}% chance of a morning present`}${lv >= 2 ? ` · fetches something home after ${Math.round((.2 + .06 * lv) * 100)}% of house runs` : ' · from Lv 2: fetches things home'}</div>
           <div class="cbars"><span>${nx ? `Lv ${lv + 1}: ${Math.floor(p.xp).toLocaleString('en-US')}k/${nx}k of your steps` : 'Max level'}</span><i class="cbar"><i style="width:${nx ? Math.min(100, (p.xp - PLV[lv - 1]) / (nx - PLV[lv - 1]) * 100) : 100}%"></i></i></div>
           ${away ? `<div class="cpast"><b class="bad">${p.hurt ? 'Hurt - resting at home, back tomorrow.' : 'Ran off after a zombie scare - back tomorrow.'}</b></div><div class="cgear"><button class="mbtn sm ghost" data-pheal="${p.id}">🩹 Patch up now · 1 bandage</button></div>` : ''}
+          ${p.treat === dayNo() ? `<div class="cpast">🦴 Had a treat today</div>` : `<div class="cgear"><button class="mbtn sm ghost" data-treat="${p.id}">🦴 Give a treat${G().countItem('pettreat') ? ` · ${G().countItem('pettreat')} left` : ''}</button></div>`}
           ${p.active ? '<span class="pactive">Comes along on runs</span>' : `<button class="mbtn sm ghost" data-act="${p.id}">Take along</button>`}</div></div>`; }).join('')
         : '<div class="empty">No strays yet. Dogs and cats hide under beds, tables and sofas (about 1 house in 8 until you have one). Walk up to one and stand close for a moment, or offer food.</div>'}
       ${DM.Life ? DM.Life.memorialWallHTML() : ''}
@@ -714,6 +767,11 @@
     drawCardPorts();
     if (DM.Life) DM.Life.bindWall(el);
     $('#csClose').onclick = closeSheet;
+    // 0.85 pet treats (crafting.js): one a day per pet = 5k steps of pet XP
+    el.querySelectorAll('[data-treat]').forEach(b => b.onclick = () => { const p = pets().find(x => x.id === b.dataset.treat); if (!p || p.treat === dayNo()) return;
+      if (G().countItem('pettreat') < 1) { toast('No pet treats - make them at the workbench (Crafting) from beans and a snack', 2.4); return; }
+      G().takeItems('pettreat', 1); const l0 = C.plv(p); p.xp += 5; p.treat = dayNo(); G().save(); if (p.kind === 'cat') meow(); else bark(); SFX.play('pick');
+      toast(C.plv(p) > l0 ? `${p.name} gobbles it up - and is now level ${C.plv(p)}!` : `${p.name} gobbles it up (+5k steps of pet XP)`, 2.2); C.openSheet(); });
     el.querySelectorAll('[data-pheal]').forEach(b => b.onclick = () => { const p = pets().find(x => x.id === b.dataset.pheal); if (!p) return;
       if (G().countItem('bandage') < 1) { toast('No bandages in your pack or stash', 1.8); return; }
       G().takeItems('bandage', 1); p.away = 0; p.hurt = 0; G().save(); SFX.play('pick'); toast(`${p.name} is patched up and ready to go`, 2); C.openSheet(); });

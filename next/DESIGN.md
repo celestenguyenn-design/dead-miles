@@ -1633,3 +1633,18 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   colours a touch richer (#rich: saturate 1.08 instead of the pastel #soft), painted shading (paintShade: a plum
   multiply toward the feet and the lower right, clipped to each part), and a lash line with a flick over the round eyes.
   Zombies and NPC rigs are unchanged (they use SpriteCook pictures anyway).
+- 0.85.0 (owner: "add more things", "How often do the pets come now?", "keep it rare but make it easier to find if it's in
+  the house, what if I missed it", "I looted so many houses already and didn't get any"). Stray rate unchanged (1 in 8
+  houses before the first pet, then 1 in 14; never the tutorial or daily house). crew.js:
+  - A hiding stray makes itself heard: a meow / whimper 3.5 s in ("a stray is hiding in this house"), then every ~15 s,
+    every other call naming the room while you are not in it. A paw badge bobs over its hiding spot once its room is visited.
+  - Missed: leaving with it still hiding sets SV.pets.follow = { kind, coat, n }; forHouse then puts it in the next
+    house (same kind and coat, "the one that followed you"). 3 misses and it wanders off. Adopting clears it.
+  - Cats in houses: catSense hisses at the nearest sleeping / idle zombie within 4 + .5 x level tiles (purple motes over
+    it for 5 s, every 9 - level s, each zombie once).
+  - Fetch: from pet level 2, (20 + 6 x level)% of house runs not ending in a down, the pet brings one thing home
+    (FETCH tables; straight to the stash).
+  - Pet treats (crafting.js pettreat, Crafting level 1: 1 beans + 1 snack -> 3; category food via it.petfood): one a day
+    per pet from the Crew sheet = +5 pet XP (5k steps).
+  - Bug fix: the active pet's row in the Crew sheet had class "act", which index.html hides outside runs (the run's action
+    button) - so the pet you take along never showed there (no rename / patch up). Now "pon".

@@ -214,7 +214,7 @@ window.DM = window.DM || {};
   D.CAT_ORDER = ['weapon', 'ammo', 'med', 'food', 'drink', 'tool', 'gear', 'key', 'bp', 'mat', 'seed', 'decor', 'event', 'quest', 'note', 'col', 'sell', 'cos'];
   D.cat = function (k) {
     const it = D.ITEMS[k]; if (!it) return 'sell';
-    if (it.cos) return 'cos'; if (it.decor) return 'decor'; if (it.seed) return 'seed'; if (it.quest) return 'quest'; if (k === 'key') return 'key';
+    if (it.cos) return 'cos'; if (it.decor) return 'decor'; if (it.petfood) return 'food'; if (it.seed) return 'seed'; if (it.quest) return 'quest'; if (k === 'key') return 'key';
     if (it.col) return 'col'; if (it.bp) return 'bp'; if (it.w) return 'weapon'; if (k === 'ammo' || k === 'arrow' || k === 'shells') return 'ammo'; if (it.gift || k === 'hat') return 'event';
     if (it.use === 'Drink') return 'drink'; if (it.use === 'Eat') return 'food'; if (it.hp || it.cure) return 'med'; if (k === 'note') return 'note';
     if (it.slots || it.armor || it.mod || it.wcache || it.charm || k === 'shoes' || k === 'lockset') return 'gear'; if (k === 'lockpick' || k === 'pole') return 'tool';
