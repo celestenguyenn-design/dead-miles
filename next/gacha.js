@@ -8,7 +8,9 @@
    Deck the base (home card while a holiday with decor runs): place that holiday's decor at the base. 2 / 5 / 8 pieces
    placed -> 2 tokens + 40 caps / 3 tokens + 80 caps / the holiday's legendary cosmetic (ev.deckCos) + 100 caps.
    Claimed per event and year. Decor comes from Dot's holiday shelf, holiday houses and capsules.
-   Save: SV.gacha = { tok, at, day, dayTok, pulls, pity }, SV.deck = { 'thanksgiving-2026': [tiers claimed] }. */
+   0.82: capsule decor - base decor only this machine gives (D.DECOR cap), 1 pull in 5 (after the holiday decor roll), in
+   decor sets (DECOR_SETS) with the same one-time set prize.
+   Save: SV.gacha = { tok, at, day, dayTok, pulls, pity, sets, dec }, SV.deck = { 'thanksgiving-2026': [tiers claimed] }. */
 'use strict';
 window.DM = window.DM || {};
 (() => {
@@ -68,13 +70,28 @@ window.DM = window.DM || {};
     { id: 'harvest', n: 'Harvest', e: '🍂', ev: 'thanksgiving', p: ['flannel', 'leafcrown', 'cornback', 'turkeyhat'] },
     { id: 'xmas', n: 'Christmas morning', e: '🎄', ev: 'christmas', p: ['sweater', 'antlers', 'giftpack', 'elfhat'] },
   ];
+  // 0.82 (owner: "adding different things to the capsule machine"): capsule-only base decor (D.DECOR[k].cap = rarity), in
+  // sets of their own. 1 pull in 5 is one of these (outside a holiday's decor pulls); pieces you have never had come first.
+  // A decor set is complete once every piece has come out of the machine (SV.gacha.dec = { key: times won }).
+  const DECOR_SETS = [
+    { id: 'arcade', n: 'Arcade night', e: '🕹️', dec: 1, p: ['d_arcade', 'd_lavalamp', 'd_records'] },
+    { id: 'camp', n: 'Backyard campout', e: '⛺', dec: 1, p: ['d_tent', 'd_beanbag'] },
+    { id: 'corner', n: 'Corner store', e: '🍬', dec: 1, p: ['d_gumball', 'd_rocket'] },
+  ];
+  const DEC_CHANCE = .2;
+  const capDecor = () => Object.keys(D.DECOR).filter(k => D.DECOR[k].cap);
+  const decGot = () => (st().dec = st().dec || {});
+  const rar = k => D.COS[k] ? D.COS[k].r : D.DECOR[k].cap;
+  const has = (S, k) => S.dec ? !!decGot()[k] : !!own()[k];
+  const pic = k => U().icon(D.COS[k] ? 'cos_' + k : k), nm = k => (D.COS[k] || D.DECOR[k]).n;
+  GA.DECOR_SETS = DECOR_SETS;
   const SET_CAPS = { c: 20, r: 40, e: 70, l: 120 };
-  const prize = S => ({ tok: S.p.length >= 3 ? 2 : 1, caps: S.p.reduce((a, k) => a + SET_CAPS[D.COS[k].r], 0) });
+  const prize = S => ({ tok: S.p.length >= 3 ? 2 : 1, caps: S.p.reduce((a, k) => a + SET_CAPS[rar(k)], 0) });
   GA.SETS = SETS;
   const setsDone = () => (st().sets = st().sets || {});
-  const shownSets = () => { const P = pool(); return SETS.filter(S => S.p.every(k => D.COS[k]) && (S.p.every(k => P.includes(k)) || setsDone()[S.id])); };
+  const shownSets = () => { const P = pool(); return SETS.filter(S => S.p.every(k => D.COS[k]) && (S.p.every(k => P.includes(k)) || setsDone()[S.id])).concat(DECOR_SETS.filter(S => S.p.every(k => D.DECOR[k]))); };
   function claimSet(id) {
-    const S = SETS.find(x => x.id === id), g = st(); if (!S || setsDone()[id] || !S.p.every(k => own()[k])) return;
+    const S = SETS.concat(DECOR_SETS).find(x => x.id === id), g = st(); if (!S || setsDone()[id] || !S.p.every(k => has(S, k))) return;
     const pz = prize(S); setsDone()[id] = Date.now(); g.tok += pz.tok; SV().trader.caps += pz.caps;
     G().save(); SFX.play('pick'); toast(`${S.n} complete! +${pz.tok} token${pz.tok > 1 ? 's' : ''}, +${pz.caps} caps`, 2.6); sheet();
   }
@@ -90,14 +107,15 @@ window.DM = window.DM || {};
   function roll(g) {
     const ev = EVA(), decor = ev && ev.ev.decor;
     if (decor && Math.random() < .25) return { decor: decor[Math.floor(Math.random() * decor.length)] };
-    const P = pool().map(k => ({ cos: k, r: D.COS[k].r })), forced = g.pity >= PITY - 1;
+    const forced = g.pity >= PITY - 1, cd = capDecor();
+    const P = cd.length && Math.random() < DEC_CHANCE ? cd.map(k => ({ cap: k, r: D.DECOR[k].cap })) : pool().map(k => ({ cos: k, r: D.COS[k].r }));
     const odds = forced ? { e: 80, l: 20 } : ODDS;
     const rs = Object.keys(odds).filter(r => P.some(x => x.r === r));
     let v = Math.random() * rs.reduce((a, r) => a + odds[r], 0), r = rs[rs.length - 1];
     for (const x of rs) { v -= odds[x]; if (v <= 0) { r = x; break; } }
-    let pick = P.filter(x => x.r === r); const fresh = pick.filter(x => x.look || !own()[x.cos]); if (fresh.length) pick = fresh;
+    let pick = P.filter(x => x.r === r); const fresh = pick.filter(x => x.cap ? !decGot()[x.cap] : !own()[x.cos]); if (fresh.length) pick = fresh;
     const c = pick[Math.floor(Math.random() * pick.length)];
-    return { cos: c.cos };
+    return c.cap ? { decor: c.cap, cap: 1 } : { cos: c.cos };
   }
   function pull() {
     const g = st(); if (!g || g.tok < 1) return;
@@ -109,7 +127,9 @@ window.DM = window.DM || {};
       G().unlockCos('cos_' + res.cos);   // a duplicate is sold to Dot there (with its own toast)
       res.dup = had;
     } else {
-      g.pity++;
+      const R = res.cap && D.DECOR[res.decor].cap;
+      g.pity = R === 'e' || R === 'l' ? 0 : g.pity + 1;
+      if (res.cap) { res.fresh = !decGot()[res.decor]; decGot()[res.decor] = (decGot()[res.decor] || 0) + 1; }
       const lost = G().routeApi.toStash([{ k: res.decor, n: 1 }]);
       res.lost = lost && lost.length;
     }
@@ -127,7 +147,7 @@ window.DM = window.DM || {};
     const ev = EVA(), n = nextIn(g);
     return `<div class="hcard gacha" id="gaCard"><div class="bicon gaicon">${CAPSULE(ev ? ev.ev.accent.c : '#f07aa8', '#f6e3bb')}</div>
       <div class="hinfo"><div class="hname">Capsule machine${ev && pool().some(k => D.COS[k].ev) ? ` <em>${esc(ev.ev.short || ev.ev.name)} capsules</em>` : ''}</div>
-        <div class="haddr">A random cosmetic${ev && ev.ev.decor ? ' or holiday decor' : ''} for a token</div>
+        <div class="haddr">A random cosmetic or base decor for a token</div>
         <div class="hmeta"><span><b>${g.tok}</b> token${g.tok === 1 ? '' : 's'}</span><span><b>${fmt(SV().trader.caps)}</b> caps</span><span>${n ? `next in ${fmt(n)} steps` : 'Step tokens done for today'}</span></div></div>
       <div class="hbtns"><button class="mbtn${g.tok ? '' : ' ghost'}" id="gaOpen">${g.tok ? 'Pull' : 'Look'}</button></div></div>`;
   };
@@ -142,18 +162,18 @@ window.DM = window.DM || {};
     const got = P.filter(k => w[k]).length;
     const resHTML = !res ? '' : res.cos
       ? `<div class="garesult" style="--rc:${RCOL[D.COS[res.cos].r]}"><div class="gaitem">${U().icon('cos_' + res.cos)}</div><div><i>${D.RARITY[D.COS[res.cos].r].n}</i><b>${esc(D.COS[res.cos].n)}</b><span>${res.dup ? 'You had it already - Dot bought the spare' : 'New! It is in your wardrobe'}</span></div></div>`
-      : `<div class="garesult" style="--rc:#f07aa8"><div class="gaitem">${U().icon(res.decor)}</div><div><i>Holiday decor</i><b>${esc(D.ITEMS[res.decor].n)}</b><span>${res.lost ? 'Your stash is full - it was left behind' : 'In your stash - place it at the base'}</span></div></div>`;
+      : `<div class="garesult" style="--rc:${res.cap ? RCOL[D.DECOR[res.decor].cap] : '#f07aa8'}"><div class="gaitem">${U().icon(res.decor)}</div><div><i>${res.cap ? D.RARITY[D.DECOR[res.decor].cap].n + ' capsule decor' : 'Holiday decor'}</i><b>${esc(D.ITEMS[res.decor].n)}</b><span>${res.lost ? 'Your stash is full - it was left behind' : (res.cap && res.fresh ? 'New! ' : '') + 'In your stash - place it at the base (Decorate)'}</span></div></div>`;
     const inTab = host && document.body.contains(host) && G().ui && document.querySelector('#mtabs [data-t="gacha"].on');
     (inTab ? h => { host.innerHTML = `<div class="mcard gatab">${h}</div>`; } : U().sheetOpen)(`<div class="kick">Capsule machine${ev && P.some(k => D.COS[k].ev) ? ' · ' + esc(ev.ev.name) + ' capsules in' : ''}</div>
       <h3>${g.tok} token${g.tok === 1 ? '' : 's'} <span class="gacaps" style="font-size:.8em;color:var(--mute)">· ${icon('caps')} ${fmt(SV().trader.caps)} caps</span></h3>${resHTML}
       <p class="mp dim">1 token per ${fmt(STEP)} steps (up to ${DAY_MAX} a day${g.dayTok >= DAY_MAX ? ' - done for today' : `, next in ${fmt(nextIn(g))}`}), or ${PRICE} caps. Epic or better at least every ${PITY} pulls (${PITY - g.pity} to go).</p>
-      <div class="kick sect" style="margin-top:8px">Outfit sets · ${shownSets().filter(S => setsDone()[S.id]).length}/${shownSets().length} complete</div>
-      <div class="gasets">${shownSets().map(S => { const have = S.p.filter(k => w[k]).length, done = setsDone()[S.id], full = have === S.p.length, pz = prize(S);
+      <div class="kick sect" style="margin-top:8px">Sets · ${shownSets().filter(S => setsDone()[S.id]).length}/${shownSets().length} complete</div>
+      <div class="gasets">${shownSets().map(S => { const have = S.p.filter(k => has(S, k)).length, done = setsDone()[S.id], full = have === S.p.length, pz = prize(S);
         return `<div class="gaset${done ? ' done' : full ? ' ready' : ''}${S.ev ? ' ev' : ''}"${S.ev ? ` style="--sc:${D.EV && D.EV.ev && D.EV.ev.accent ? D.EV.ev.accent.c : '#d9483a'}"` : ''}>
-          <div class="gsh"><b>${S.e} ${esc(S.n)}</b><span>${done ? 'complete' : `${have}/${S.p.length} · prize ${pz.tok} token${pz.tok > 1 ? 's' : ''} + ${pz.caps} caps`}</span></div>
-          <div class="gapool">${S.p.map(k => `<span class="gap${w[k] ? ' own' : ''}" style="--rc:${RCOL[D.COS[k].r]}" title="${esc(D.COS[k].n)}">${U().icon('cos_' + k)}</span>`).join('')}
-            ${full && !done ? `<button class="mbtn sm" data-gsc="${S.id}">Claim</button>` : ''}${have ? `<button class="mbtn sm ghost" data-gsw="${S.id}">Wear</button>` : ''}</div></div>`; }).join('')}</div>
-      <p class="mp dim">Cosmetics ${got}/${P.length} collected${ev && ev.ev.decor ? ` · 1 pull in 4 is ${esc(ev.ev.name)} decor` : ''}</p>
+          <div class="gsh"><b>${S.e} ${esc(S.n)}${S.dec ? ' <i class="gadec">decor</i>' : ''}</b><span>${done ? 'complete' : `${have}/${S.p.length} · prize ${pz.tok} token${pz.tok > 1 ? 's' : ''} + ${pz.caps} caps`}</span></div>
+          <div class="gapool">${S.p.map(k => `<span class="gap${has(S, k) ? ' own' : ''}" style="--rc:${RCOL[rar(k)]}" title="${esc(nm(k))}">${pic(k)}</span>`).join('')}
+            ${full && !done ? `<button class="mbtn sm" data-gsc="${S.id}">Claim</button>` : ''}${have && !S.dec ? `<button class="mbtn sm ghost" data-gsw="${S.id}">Wear</button>` : ''}</div></div>`; }).join('')}</div>
+      <p class="mp dim">Cosmetics ${got}/${P.length} · capsule decor ${capDecor().filter(k => decGot()[k]).length}/${capDecor().length} collected · ${ev && ev.ev.decor ? `1 pull in 4 is ${esc(ev.ev.name)} decor; of the rest, 1 in 5` : '1 pull in 5'} is capsule decor (only from this machine)</p>
       <div class="btnrow">${inTab ? '' : '<button class="mbtn sm ghost" id="gaClose">Close</button>'}<button class="mbtn sm ghost" id="gaBuy"${SV().trader.caps < PRICE ? ' disabled' : ''}>Buy · ${PRICE} caps</button><button class="mbtn sm" id="gaPull"${g.tok ? '' : ' disabled'}>Pull</button></div>`);
     if ($('#gaClose')) $('#gaClose').onclick = () => { U().sheetClose(); G().renderHome(); };
     if (inTab) G().tip('gacha');

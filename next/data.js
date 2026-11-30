@@ -162,8 +162,18 @@ window.DM = window.DM || {};
     d_barrelfire: { n: 'Burn barrel', art: 'dbarrelfire', w: 1, h: 1, H: 34, rot: 'flip', glow: 1, v: 8 },
     d_jukebox: { n: 'Jukebox', art: 'djukebox', w: 1, h: 1, H: 58, rot: 'flip', glow: 1, v: 20, dot: 1 },
     d_aquarium: { n: 'Fish tank', art: 'daquarium', w: 2, h: 1, H: 44, rot: 'flip', v: 18, dot: 1 },
+    // 0.82 (owner: "adding different things to the capsule machine"): capsule-only decor, cap = its rarity (gacha.js DECOR_SETS).
+    // Never in loot, house drops or Dot's shelf (D.lootDecor).
+    d_gumball: { n: 'Gumball machine', art: 'dgumball', w: 1, h: 1, H: 52, rot: 'flip', v: 8, cap: 'c' },
+    d_lavalamp: { n: 'Lava lamp', art: 'dlavalamp', w: 1, h: 1, H: 36, rot: 'flip', glow: 1, v: 8, cap: 'c' },
+    d_beanbag: { n: 'Beanbag', art: 'dbeanbag', w: 1, h: 1, H: 22, rot: 'flip', solid: 0, v: 8, cap: 'c' },
+    d_records: { n: 'Record wall', art: 'drecords', w: 2, h: 1, H: 0, rot: 'flip', wall: 1, v: 12, cap: 'r' },
+    d_tent: { n: 'Pop-up tent', art: 'dtent', w: 2, h: 1, H: 44, rot: 'flip', v: 14, cap: 'r' },
+    d_arcade: { n: 'Arcade cabinet', art: 'darcade', w: 1, h: 1, H: 62, rot: 'flip', glow: 1, v: 25, cap: 'e' },
+    d_rocket: { n: 'Rocket ride', art: 'drocket', w: 1, h: 1, H: 72, rot: 'flip', v: 40, cap: 'l' },
   };
   for (const k in D.DECOR) D.ITEMS[k] = { n: D.DECOR[k].n, i: k, decor: 1, tag: 'decor' };
+  D.lootDecor = k => !D.DECOR[k].dot && !D.DECOR[k].cap;   // what loot / named houses / Dot's random shelf can hand out
   // blueprints: one item per recipe, e.g. bp_machete
   D.RECIPES = {
     bandage: { out: ['bandage', 2], in: { cloth: 2 }, n: 'Bandages' },
@@ -586,7 +596,7 @@ window.DM = window.DM || {};
     let v = rnd() * opts.reduce((a, o) => a + o[0], 0), items = opts[0][1];
     for (const o of opts) { v -= o[0]; if (v <= 0) { items = o[1]; break; } }
     return items.map(k => k === 'bp_*' ? D.pickBP(rnd)
-      : k === 'decor_*' ? (b => b[Math.floor(rnd() * b.length)])(Object.keys(D.DECOR).filter(d => !D.DECOR[d].dot))
+      : k === 'decor_*' ? (b => b[Math.floor(rnd() * b.length)])(Object.keys(D.DECOR).filter(D.lootDecor))
       : D.COS_POOL[k] ? D.pickCos(D.COS_POOL[k], rnd) : k);
   };
   D.rollLoot = function (key, rnd = Math.random) {
@@ -597,7 +607,7 @@ window.DM = window.DM || {};
     const ks = Object.keys(tab), tot = ks.reduce((s, k) => s + tab[k], 0);
     for (let i = 0; i < n; i++) { let v = rnd() * tot; for (const k of ks) { v -= tab[k]; if (v <= 0) { if (k !== '__none') out.push(k); break; } } }   // 0.43.1: __none = an empty draw
     for (let i = 0; i < out.length; i++) if (out[i] === 'bp_*') { out[i] = D.pickBP(rnd); }
-      else if (out[i] === 'decor_*') { const b = Object.keys(D.DECOR).filter(d => !D.DECOR[d].dot); out[i] = b[Math.floor(rnd() * b.length)]; }
+      else if (out[i] === 'decor_*') { const b = Object.keys(D.DECOR).filter(D.lootDecor); out[i] = b[Math.floor(rnd() * b.length)]; }
       else if (out[i] === 'seed_*') { const b = Object.keys(D.ITEMS).filter(x => D.ITEMS[x].seed); out[i] = b[Math.floor(rnd() * b.length)]; }
       else if (D.COS_POOL[out[i]]) out[i] = D.pickCos(D.COS_POOL[out[i]], rnd);
     return out;

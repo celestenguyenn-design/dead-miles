@@ -16,7 +16,7 @@ var IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform
 })();
 /* Bump with every release: also next/version.txt and the ?v= on the scripts in next/index.html. Phones that see a
    newer version.txt save and reload once, so friends do not wait out the GitHub Pages cache. */
-const NEXT_VERSION = '0.81.9';
+const NEXT_VERSION = '0.82.0';
 /* Dead Miles (next) - meta game: save, character creation, steps -> scouted houses, home screen, pack/stash.
    Steps arrive through ONE function: DM.addSteps(n, src) with src 'phone' | 'typed' | 'walk'.
    DM.onlineState is reserved for the account panel (net.js, written separately). */
@@ -399,7 +399,7 @@ const NEXT_VERSION = '0.81.9';
       const rnd = D.mulberry32(h.seed ^ 0x2c1b3c6d), cs = L.furn.filter(f => f.loot && !f.secretLoot && f.room !== 'o');
       if (cs.length && rnd() < (h.type === 'mansion' ? .75 : .45)) {
         L.furn = L.furn.map(f => Object.assign({}, f));
-        const ks = Object.keys(D.DECOR).filter(d => !D.DECOR[d].dot), f = L.furn.filter(f => f.loot && !f.secretLoot && f.room !== 'o')[Math.floor(rnd() * cs.length)];
+        const ks = Object.keys(D.DECOR).filter(D.lootDecor), f = L.furn.filter(f => f.loot && !f.secretLoot && f.room !== 'o')[Math.floor(rnd() * cs.length)];
         f.extra = (f.extra || []).concat(ks[Math.floor(rnd() * ks.length)]); f.noEmpty = 1;
       }
     }
@@ -524,7 +524,7 @@ const NEXT_VERSION = '0.81.9';
     if (EVA && EVA.ev.decor) { const dk = EVA.ev.decor.slice().sort(() => rnd() - .5).slice(0, 2); for (const k of dk) T.stock.push({ k, n: 1, price: D.DECOR[k].v * 6, left: 2 }); }
     // 0.67 (owner: "Dot doesn't really have anything that we need"): a decor shelf every day - one piece only Dot has
     // (jukebox, fish tank) and two others - and from trader level 2 a Dot's special: a Fine weapon (Masterwork at level 4+)
-    { const exc = Object.keys(D.DECOR).filter(k => D.DECOR[k].dot), rest = Object.keys(D.DECOR).filter(k => !D.DECOR[k].dot && !D.DECOR[k].ev && !T.stock.some(e => e.k === k)).sort(() => rnd() - .5).slice(0, 2);
+    { const exc = Object.keys(D.DECOR).filter(k => D.DECOR[k].dot), rest = Object.keys(D.DECOR).filter(k => D.lootDecor(k) && !D.DECOR[k].ev && !T.stock.some(e => e.k === k)).sort(() => rnd() - .5).slice(0, 2);
       for (const k of [exc[Math.floor(rnd() * exc.length)]].concat(rest)) if (k) T.stock.push({ k, n: 1, price: D.DECOR[k].v * 6, left: 1 }); }
     if (L >= 2) { const ws = D.SHOP.filter(r => D.isWeapon(r[0]) && r[3] <= L + 1 && r[2] >= 40 && r[2] <= 130); if (ws.length) { const r = ws[Math.floor(rnd() * ws.length)], q = L >= 4 && rnd() < .35 ? 5 : 4;
       T.stock.push({ k: r[0], n: 1, price: Math.round(r[2] * (q === 5 ? 2.6 : 1.7)), left: 1, q, special: 1 }); } }

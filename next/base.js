@@ -652,6 +652,66 @@
     for (const [bx, by, r] of [[.58, 8, 1.4], [.6, 13, 1], [.56, 17, 1.6]]) { c.beginPath(); c.arc(x0 + w * bx, top + by, r, 0, 6.28); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = .8; c.stroke(); }
     c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(x0 + 6, top + 6, 3, st - top - 12);
     blk(c, x0, top - 4, w, 5, '#2a2838', 1.5, 1.8); };
+  // ---------------------------------------------------------------- 0.82 capsule decor (gacha.js DECOR_SETS): only from the
+  // capsule machine, never in loot or Dot's shop (D.DECOR[k].cap)
+  F.dgumball = (c, f, g) => { const cx = g.x + g.w / 2, yb = g.fy1 - 3;
+    SH(c, cx, yb + 1, 13, 4);
+    blk(c, cx - 4, yb - 14, 8, 14, '#c9a85a', 1, 2);                        // post
+    poly(c, [cx - 12, yb, cx + 12, yb, cx + 9, yb - 5, cx - 9, yb - 5], '#d9483a', 2);   // foot
+    blk(c, cx - 10, yb - 26, 20, 13, '#d9483a', 3, 2.2); blk(c, cx - 4, yb - 22, 8, 6, '#c9cdd8', 2, 1.4); dot(c, cx, yb - 19, 1.6, P.INK);   // body + coin slot
+    ell(c, cx, yb - 37, 13, 12, 'rgba(210,236,250,.55)', 2.4);               // glass globe
+    for (const [x, y, col] of [[-6, -32, '#ff5fa8'], [0, -30, '#ffd27a'], [6, -32, '#7ee0d8'], [-3, -36, '#93e06c'], [4, -37, '#b98cf0'], [-7, -39, '#f07b3c'], [1, -42, '#ff5fa8'], [7, -40, '#3f6aa8']]) dot(c, cx + x, yb + y, 2.9, col);
+    hl(c, cx - 6, yb - 43, 2.4, 3.6, .7);
+    blk(c, cx - 4, yb - 52, 8, 4, '#d9483a', 1, 1.8); };
+  F.dlavalamp = (c, f, g) => { const cx = g.x + g.w / 2, yb = g.fy1 - 3, t = ((g && g.t) || performance.now() / 1000);
+    SH(c, cx, yb + 1, 10, 3);
+    poly(c, [cx - 9, yb, cx + 9, yb, cx + 5, yb - 8, cx - 5, yb - 8], '#6a6f86', 2);
+    c.beginPath(); c.moveTo(cx - 5, yb - 8); c.lineTo(cx - 8, yb - 22); c.lineTo(cx - 4, yb - 32); c.lineTo(cx + 4, yb - 32); c.lineTo(cx + 8, yb - 22); c.lineTo(cx + 5, yb - 8); c.closePath();
+    c.fillStyle = '#ff9a3c'; c.fill(); c.lineWidth = 2; c.strokeStyle = P.INK; c.stroke();
+    c.save(); c.clip(); for (const [ph, x, r] of [[0, -2, 3.4], [2.1, 2, 2.6], [4, 0, 2.2]]) { const y = yb - 20 + Math.sin(t * .9 + ph) * 9; ell(c, cx + x, y, r, r * 1.25, '#ff3f7a', 0); } c.restore();
+    poly(c, [cx - 4, yb - 32, cx + 4, yb - 32, cx + 3, yb - 37, cx - 3, yb - 37], '#6a6f86', 1.8);
+    hl(c, cx - 4, yb - 22, 1.2, 6, .4); };
+  F.dbeanbag = (c, f, g) => { const cx = g.x + g.w / 2, yb = g.fy1 - 3;
+    SH(c, cx, yb + 1, 17, 4);
+    c.beginPath(); c.moveTo(cx - 17, yb - 2); c.quadraticCurveTo(cx - 19, yb - 18, cx - 8, yb - 22); c.quadraticCurveTo(cx + 2, yb - 26, cx + 10, yb - 20); c.quadraticCurveTo(cx + 19, yb - 14, cx + 17, yb - 2); c.quadraticCurveTo(cx, yb + 2, cx - 17, yb - 2); c.closePath();
+    c.fillStyle = '#b98cf0'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = P.INK; c.stroke();
+    c.beginPath(); c.moveTo(cx - 9, yb - 10); c.quadraticCurveTo(cx, yb - 4, cx + 10, yb - 10); c.strokeStyle = 'rgba(17,20,47,.35)'; c.lineWidth = 1.6; c.stroke();
+    ell(c, cx + 1, yb - 14, 8, 3.4, '#9a6ad8', 0); hl(c, cx - 8, yb - 17, 3, 2, .35); };
+  F.drecords = (c, f) => { const y = WALLY(f) + 4, n = 3, gap = (f.w - 12) / n;
+    for (let i = 0; i < n; i++) { const x = f.x + 6 + i * gap + gap / 2, yy = y + 14 + (i % 2) * 4;
+      blk(c, x - 13, yy - 13, 26, 26, ['#f07aa8', '#7ec0ee', '#ffd27a'][i], 2, 1.8);
+      dot(c, x, yy, 10, '#1a1a24'); c.beginPath(); c.arc(x, yy, 6.5, 0, 6.28); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; c.stroke();
+      dot(c, x, yy, 3.4, ['#d9483a', '#f6e3bb', '#3f6aa8'][i]); dot(c, x, yy, .9, P.INK); hl(c, x - 4, yy - 5, 2.4, 1.2, .3); } };
+  F.dtent = (c, f, g) => { const x0 = g.x + 4, x1 = g.x + g.w - 4, cx = (x0 + x1) / 2, yb = g.fy1 - 3, top = yb - 40;
+    SH(c, cx, yb + 1, (x1 - x0) / 2, 5);
+    poly(c, [x0, yb, cx, top, x1, yb], '#3f8a6a', 2.4);
+    poly(c, [cx - 12, yb, cx, top + 10, cx + 12, yb], '#1f3a32', 1.8);                // the door
+    poly(c, [cx, top + 10, cx + 12, yb, cx + 18, yb, cx + 5, top + 14], '#5cae86', 1.6);   // the flap pinned back
+    line(c, x0 + 6, yb - 4, cx - 2, top + 4, 'rgba(255,255,255,.25)', 2);
+    line(c, cx, top, cx, top - 6, '#6a4a2a', 2); poly(c, [cx, top - 6, cx + 8, top - 4, cx, top - 2], '#ffd27a', 1.2);
+    for (const px of [x0 - 2, x1 + 2]) line(c, px, yb + 1, px + (px < cx ? 4 : -4), yb - 6, '#6a4a2a', 1.6); };
+  F.darcade = (c, f, g) => { const cx = g.x + g.w / 2, yb = g.fy1 - 3, w = 32, top = yb - 62, t = ((g && g.t) || performance.now() / 1000);
+    SH(c, cx, yb + 1, 18, 4);
+    poly(c, [cx - w / 2, yb, cx + w / 2, yb, cx + w / 2, top + 6, cx + w / 2 - 4, top, cx - w / 2 + 4, top, cx - w / 2, top + 6], '#3a2a6a', 2.6);
+    blk(c, cx - w / 2 + 3, top + 3, w - 6, 9, '#ff5fa8', 2, 1.6); c.fillStyle = '#fff3c4'; c.font = 'bold 6px sans-serif'; c.textAlign = 'center'; c.fillText('ZAP!', cx, top + 10);
+    blk(c, cx - 12, top + 15, 24, 18, '#11142f', 2, 2);
+    const ph = Math.floor(t * 3) % 4; dot(c, cx - 7 + ph * 4, top + 26, 2.4, '#ffd27a'); for (let i = 0; i < 4; i++) dot(c, cx - 8 + i * 5, top + 20, 1, '#7ee0d8'); ell(c, cx + 6, top + 26, 2.4, 2.4, '#ff5fa8', 0);
+    poly(c, [cx - w / 2 - 2, top + 38, cx + w / 2 + 2, top + 38, cx + w / 2, top + 44, cx - w / 2, top + 44], '#5a4a96', 2);   // control deck
+    line(c, cx - 7, top + 39, cx - 7, top + 34, P.INK, 1.6); dot(c, cx - 7, top + 33, 2.4, '#d9483a');
+    dot(c, cx + 3, top + 40, 1.8, '#ffd27a'); dot(c, cx + 8, top + 40, 1.8, '#7ee0d8');
+    blk(c, cx - 4, yb - 12, 8, 6, '#1a1336', 1, 1.4); line(c, cx - 2, yb - 9, cx + 2, yb - 9, '#ffd27a', 1);
+    line(c, cx - w / 2 + 2, top + 8, cx - w / 2 + 2, yb - 2, 'rgba(255,95,168,.6)', 2); line(c, cx + w / 2 - 2, top + 8, cx + w / 2 - 2, yb - 2, 'rgba(126,224,216,.6)', 2); };
+  F.drocket = (c, f, g) => { const cx = g.x + g.w / 2, yb = g.fy1 - 3;
+    SH(c, cx, yb + 1, 16, 4);
+    ell(c, cx, yb - 3, 15, 4, '#6a6f86', 2);                                  // ride base
+    poly(c, [cx - 9, yb - 14, cx - 17, yb - 4, cx - 8, yb - 8], '#d9483a', 2); poly(c, [cx + 9, yb - 14, cx + 17, yb - 4, cx + 8, yb - 8], '#d9483a', 2);   // fins
+    c.beginPath(); c.moveTo(cx - 10, yb - 6); c.lineTo(cx - 10, yb - 44); c.quadraticCurveTo(cx - 10, yb - 62, cx, yb - 72); c.quadraticCurveTo(cx + 10, yb - 62, cx + 10, yb - 44); c.lineTo(cx + 10, yb - 6); c.closePath();
+    c.fillStyle = '#f4efe6'; c.fill(); c.lineWidth = 2.6; c.strokeStyle = P.INK; c.stroke();
+    c.save(); c.clip(); c.fillStyle = '#d9483a'; c.fillRect(cx - 12, yb - 74, 24, 12); c.fillStyle = '#3f6aa8'; c.fillRect(cx - 12, yb - 20, 24, 6); c.restore();
+    dot(c, cx, yb - 42, 6, '#7ec0ee'); c.beginPath(); c.arc(cx, yb - 42, 6, 0, 6.28); c.lineWidth = 2.4; c.strokeStyle = '#c9cdd8'; c.stroke(); hl(c, cx - 2, yb - 44, 1.6, 1.6, .7);
+    poly(c, [cx - 2, yb - 8, cx + 2, yb - 8, cx + 6, yb - 2, cx - 6, yb - 2], '#ffd27a', 1.4);
+    hl(c, cx - 6, yb - 50, 1.4, 8, .4);
+    blk(c, cx + 11, yb - 12, 7, 9, '#e0b94a', 1, 1.4); dot(c, cx + 14.5, yb - 9, 1, P.INK); };   // coin box
   function rugArt(c, k, x, y, w, h) {
     if (k === 'd_rug2') { c.beginPath(); c.ellipse(x + w / 2, y + h / 2, w / 2 - 4, h / 2 - 6, 0, 0, 6.28); c.fillStyle = '#4a6a5a'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = P.INK; c.stroke(); for (let i = 1; i < 3; i++) { c.beginPath(); c.ellipse(x + w / 2, y + h / 2, (w / 2 - 4) * (1 - i * .3), (h / 2 - 6) * (1 - i * .3), 0, 0, 6.28); c.strokeStyle = i % 2 ? '#93a86c' : '#f6e3bb'; c.lineWidth = 3; c.stroke(); } return; }
     rr(c, x + 4, y + 6, w - 8, h - 12, 6); c.fillStyle = '#7a3a4a'; c.fill(); c.lineWidth = 2.4; c.strokeStyle = P.INK; c.stroke();

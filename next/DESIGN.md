@@ -1611,3 +1611,11 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
   pack / stash are bought by Dot for 30 caps each (game.js spareLocksets, on the home screen and after a run).
 - 0.81.9 (owner: "How do pets work still. I have not found one at all"): strays hide in 1 house in 8 until you have a
   pet (was 1 in 33), then 1 in 14.
+- 0.82.0 (owner: "adding different things to the capsule machine"): capsule decor - 7 base decor pieces only the capsule
+  machine gives (D.DECOR[k].cap = rarity; D.lootDecor keeps them out of loot, named houses and Dot's shelf): gumball
+  machine, lava lamp, beanbag (common), record wall, pop-up tent (rare), arcade cabinet (epic), rocket ride (legendary).
+  Art in base.js (F.dgumball ... F.drocket). 1 pull in 5 is capsule decor (after a holiday's 1-in-4 decor roll); pieces
+  never won come first; epic / legendary reset pity. Three decor sets in the machine's Sets list (gacha.js DECOR_SETS:
+  Arcade night, Backyard campout, Corner store) pay the same one-time prize as outfit sets once every piece has come out
+  of the machine (SV.gacha.dec = { key: times won }; placing them is not required). Base decor itself (the canvas art)
+  was not repainted: SpriteCook versions would cost credits, so that waits for the owner's go-ahead.
