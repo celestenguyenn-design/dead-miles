@@ -150,7 +150,10 @@
     if (r() < (big ? .1 : .04) || C.forceNpc) {
       const hid = L.furn.map((f, i) => [f, i]).filter(([f]) => f.secretLoot && f.room !== 'Z');
       const clo = L.furn.map((f, i) => [f, i]).filter(([f]) => ['wardrobe', 'coat', 'shelves', 'pantry', 'locker', 'shopshelf', 'supply'].includes(f.art));
-      const pool = hid.length && r() < .5 ? hid : clo.length ? clo : hid;
+      // 0.85.1 (owner: "What does someone crying inside mean - nothing shows"): a house with no closet or secret spot used
+      // to get no survivor at all while its 'crying' card ran down. When one is forced (twists.js), any indoor furniture will do.
+      const any = C.forceNpc && !hid.length && !clo.length ? L.furn.map((f, i) => [f, i]).filter(([f]) => f.room != null && f.room !== 'o' && f.room !== 'Z') : [];
+      const pool = hid.length && r() < .5 ? hid : clo.length ? clo : hid.length ? hid : any.length ? any : L.furn.map((f, i) => [f, i]);
       if (pool.length) npc = { fi: pick(pool, r)[1], seed: (h.seed ^ 0x2545f491) >>> 0 };
     }
     // 0.81.8 (owner: "How do pets work still. I have not found one at all"): was 1 house in 33. Now about 1 in 8 until you
@@ -296,6 +299,7 @@
   // 0.73 house twists (twists.js): has the hiding survivor been found yet / they gave up waiting
   C.npcFound = () => !!(R && R.init && R.npcSpec && (!R.npc || R.npc.st !== 'hide'));
   C.npcLost = () => { if (R && R.npc && R.npc.st === 'hide') R.npc.st = 'leave'; };
+  C.npcHiding = () => (R && R.npc && R.npc.st === 'hide' ? R.npc : null);   // 0.85.1: twists.js names the room the crying comes from
   C.wrap = function (o, kind, extra = {}) {
     const v = SV();
     R = { kind, extra, init: false, pet: null, npc: null, stray: null, ents: [], barkT: 0, sniffT: 18 + Math.random() * 10, sniffF: null, sniffLeft: 0, whisper: false, hintT: 0 };
@@ -666,7 +670,11 @@
         ART.drawRig(c, C.rigName('nq'), n.x, n.y, E.PSCALE, n.flip, { weapon: 'fists', sy: 1 + Math.sin(n.t * 2.2) * .012 });
         const by = n.y - 118 + Math.sin(n.t * 3) * 3; c.fillStyle = asked ? '#9d90bf' : '#ffd27a'; c.strokeStyle = '#11142f'; c.lineWidth = 3; c.beginPath(); c.arc(n.x, by, 11, 0, 6.28); c.fill(); c.stroke();
         c.fillStyle = '#11142f'; c.font = 'bold 15px sans-serif'; c.textAlign = 'center'; c.fillText(asked ? '…' : '!', n.x, by + 5); c.restore(); } }); }
-    if (R.npc) { const n = R.npc; out.push({ k: n.y, draw: c => { if (!ART.rigs[C.rigName('npc')]) return; c.save(); c.globalAlpha = n.a; const sh = n.st === 'hide' ? Math.sin(n.t * 30) * .4 : 0; c.fillStyle = 'rgba(8,6,22,.4)'; c.beginPath(); c.ellipse(n.x, n.y + 1, 16, 5.5, 0, 0, 6.28); c.fill(); ART.drawRig(c, C.rigName('npc'), n.x + sh, n.y, E.PSCALE, n.flip, { weapon: 'fists', sy: n.st === 'hide' ? .8 : 1, rot: n.st === 'hide' ? -.06 : 0, parts: { arm: { r: n.st === 'hide' ? -1.1 : 0 } } }); c.restore(); } }); }
+    if (R.npc) { const n = R.npc; out.push({ k: n.y, draw: c => { if (!ART.rigs[C.rigName('npc')]) return; c.save(); c.globalAlpha = n.a; const sh = n.st === 'hide' ? Math.sin(n.t * 30) * .4 : 0; c.fillStyle = 'rgba(8,6,22,.4)'; c.beginPath(); c.ellipse(n.x, n.y + 1, 16, 5.5, 0, 0, 6.28); c.fill(); ART.drawRig(c, C.rigName('npc'), n.x + sh, n.y, E.PSCALE, n.flip, { weapon: 'fists', sy: n.st === 'hide' ? .8 : 1, rot: n.st === 'hide' ? -.06 : 0, parts: { arm: { r: n.st === 'hide' ? -1.1 : 0 } } }); c.restore(); } });
+      // 0.85.1: a tear badge over a hiding survivor once their room is visited (drawn even if their picture has not loaded)
+      if (n.st === 'hide' && DM.House.G && DM.House.G.visited[n.room]) out.push({ k: n.y + 2, draw: c => { const by = n.y - 112 + Math.sin(g.t * 3) * 3;
+        c.save(); c.fillStyle = '#5fb3d9'; c.strokeStyle = '#11142f'; c.lineWidth = 3; c.beginPath(); c.arc(n.x, by, 11, 0, 6.28); c.fill(); c.stroke();
+        c.font = '12px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('😢', n.x, by + 1); c.restore(); } }); }
     if (R.stray) {
       const s = R.stray;
       out.push({ k: s.st === 'hide' ? s.f.y + s.f.h + 1 : s.y, draw: c => {

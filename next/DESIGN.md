@@ -1648,3 +1648,10 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
     per pet from the Crew sheet = +5 pet XP (5k steps).
   - Bug fix: the active pet's row in the Crew sheet had class "act", which index.html hides outside runs (the run's action
     button) - so the pet you take along never showed there (no rename / patch up). Now "pon".
+- 0.85.1 (owner: "What does someone crying inside mean - nothing shows"). The 😢 survivor twist could show nothing:
+  - Bug fix: crew.js forHouse only hid a survivor behind a secret spot or in closet-type furniture, so a house without
+    either got no survivor while its card still said "crying" and the 3:00 ran out. When the twist forces one, any indoor
+    furniture is now a hiding place.
+  - twists.js: the crying names the room it comes from (4 s in, then every ~15 s) until you are standing in it.
+  - crew.js: a 😢 badge bobs over a hiding survivor once their room is visited, drawn even if their picture has not
+    loaded (the survivor sprite is skipped until its rig is built, which could also leave nothing to see).

@@ -82,7 +82,7 @@ window.DM = window.DM || {};
     const st = h.tw = h.tw || {};
     if (h.twist === 'fire' && st.left == null) st.left = FIRE_S;
     if (h.twist === 'survivor' && st.left == null) st.left = CRY_S;
-    let warned = 0, named = null, saveT = 0;
+    let warned = 0, named = null, saveT = 0, cryT = null;
     const O = Object.assign({}, o);
     const H = () => DM.House;
     O.hint = `${K.g} ${TW.title(h)} · ${o.hint || ''}`;
@@ -102,6 +102,15 @@ window.DM = window.DM || {};
         if (found) { st.left = 0; st.saved = 1; }
         else {
           st.left -= dt;
+          // 0.85.1: the crying names the room it comes from (soon after you walk in, then every ~15 s) until you are in it
+          const n = DM.Crew && DM.Crew.npcHiding && DM.Crew.npcHiding(), L0 = H().L;
+          cryT = (cryT == null ? 4 : cryT) - dt;
+          if (n && cryT <= 0) {
+            cryT = 14 + Math.random() * 4;
+            const rn = L0 && L0.rooms && L0.rooms[n.room] && L0.rooms[n.room].name;
+            if (H().fogOf(n.room) >= .55) toast(rn ? `😢 The crying is coming from the ${rn.toLowerCase()}` : '😢 Someone is crying somewhere in here...', 2.6);
+            else toast('😢 They are right here - check the closets and furniture', 2.2);
+          }
           if (st.left <= 60 && warned < 1) { warned = 1; toast('😢 The crying is getting weaker...', 2.4); }
           if (st.left <= 0) { st.left = 0; if (DM.Crew && DM.Crew.npcLost) DM.Crew.npcLost(); toast('The crying stopped. Whoever it was is gone.', 3); }
         }
