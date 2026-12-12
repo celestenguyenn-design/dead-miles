@@ -1648,3 +1648,10 @@ our crew members with weapons ... and armor"; blueprint trade "more than 3 - I h
     per pet from the Crew sheet = +5 pet XP (5k steps).
   - Bug fix: the active pet's row in the Crew sheet had class "act", which index.html hides outside runs (the run's action
     button) - so the pet you take along never showed there (no rename / patch up). Now "pon".
+- 0.86.0 (owner: "Can you add more storage? People are complaining about the storage."):
+  - Stash base 60 -> 100 slots (game.js STASH_BASE).
+  - Base Storage gets a fourth tier, Warehouse racking (+30 stash; 9000 steps, 10 wood, 16 scrap, 20 nails, 4 tape):
+    the Storage bonus goes 0/10/20/40 -> 0/10/20/40/70. Fully upgraded stash with every bonus: 100 + 70 + 10 Hoarder
+    + 10 Bottomless bag + 40 War chest = 230.
+  - Stacks doubled for food, drink, produce, meds (antibiotics 5 -> 10, bandages/meds 10 -> 20) and materials (wood 80,
+    scrap 80, cloth 60, tape 30, battery 50, book 20). Old saves fold their stacks together on load (mergeStacks).

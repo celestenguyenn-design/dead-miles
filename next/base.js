@@ -43,10 +43,12 @@
     bunks: { n: 'Bunk bed', d: 'Room in the shack for one more crew member (you start with 2 bunks).', unit: 1, tiers: [
       { n: 'Third bunk', s: 2500, m: { wood: 6, nails: 10, cloth: 3 }, def: 0 }, { n: 'Fourth bunk', s: 4000, m: { wood: 8, nails: 14, cloth: 4 }, def: 0 }] },
     // 0.24.5 (owner: "is there a way to increase our stash space"): storage at the base, three upgrades, 40 -> 80 slots
-    storage: { n: 'Storage', d: 'More room in your stash chest: shelves, then lockers, then a shipping crate.', tiers: [
+    storage: { n: 'Storage', d: 'More room in your stash chest: shelves, then lockers, a shipping crate, then warehouse racking.', tiers: [
       { n: 'Shelving unit (+10 stash)', s: 1500, m: { wood: 6, nails: 10 }, def: 0 },
       { n: 'Storage lockers (+10 stash)', s: 3000, m: { scrap: 8, nails: 8, tape: 2 }, def: 0 },
-      { n: 'Shipping crate (+20 stash)', s: 6000, m: { scrap: 14, nails: 16, tape: 3 }, def: 0 }] },
+      { n: 'Shipping crate (+20 stash)', s: 6000, m: { scrap: 14, nails: 16, tape: 3 }, def: 0 },
+      // 0.86 (owner: "people are complaining about the storage"): a fourth tier
+      { n: 'Warehouse racking (+30 stash)', s: 9000, m: { wood: 10, scrap: 16, nails: 20, tape: 4 }, def: 0 }] },
     gen: { n: 'Generator', d: 'Floodlight over the yard (+defence). More perks later.', tiers: [
       { n: 'Generator', s: 8000, m: { scrap: 12, battery: 6, tape: 3 }, def: 5 }] },
     // 0.52 (owner: "more things to build")
@@ -102,7 +104,7 @@
   // 0.14.1 (owner: "I built 4 things with just my 4k steps"): build steps fill at half the walking rate and pieces cost twice
   // as many, so a piece is ~4x the walking it was. Watering stays 300 build steps (= ~600 steps walked).
   const POOL_RATE = .5, COST_MUL = 2;
-  B.stashBonus = () => { const s = SV() && SV().base; return [0, 10, 20, 40][(s && s.built && s.built.storage) || 0] || 0; };   // 0.24.5
+  B.stashBonus = () => { const s = SV() && SV().base; return [0, 10, 20, 40, 70][(s && s.built && s.built.storage) || 0] || 0; };   // 0.24.5; 0.86: warehouse racking +30
   B.addPool = function (st, n) { if (!st || !st.base || !(n > 0)) return; st.base.pool = Math.min(POOL_MAX, st.base.pool + n * POOL_RATE); };
   const base = () => SV().base;
 

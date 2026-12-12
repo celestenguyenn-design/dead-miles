@@ -349,8 +349,8 @@ window.DM = window.DM || {};
   D.valueOf = (k, d, q) => { if (k.startsWith('bp_')) return 25; let v = D.VALUE[k] || 1; if (D.ITEMS[k] && D.ITEMS[k].w) { const e = { k, q }; v *= 1 + .25 * (D.qOf(e) - 2); if (d != null) v = Math.max(1, Math.round(v * (.3 + .7 * Math.min(1, d / D.wMax(e))))); } return v; };
   // how many fit in one slot (anything not listed does not stack)
   // 0.26.3 (owner: "the storage sucks too much ... make the stacks higher?"): about double, and sell junk stacks too
-  D.STACK = { /* 0.42 (owner: "we really need to work on the stashing ... an overload of batteries, cloth rags, 9mm"): bigger stacks */ shells: 80, gift: 5, candy: 10, seed_tomato: 60, seed_potato: 60, seed_carrot: 60, seed_corn: 60, seed_herbs: 60, tomato: 12, potato: 12, carrot: 12, corn: 12, herbs: 12, wood: 40, nails: 80, lockpick: 20, arrow: 30, cranberry: 6, stuffing: 6, pie: 6, water: 6, beans: 6, snack: 6, drink: 6, coffee: 6, bandage: 10, meds: 10, antibio: 5, ammo: 150, scrap: 40, cloth: 30, tape: 15, battery: 25,
-    book: 10, watch: 5, jewelry: 5, wrench: 3, turkey: 2 };
+  D.STACK = { /* 0.86 (owner: "people are complaining about the storage"): food, water, meds and materials stack twice as high */ /* 0.42 (owner: "we really need to work on the stashing ... an overload of batteries, cloth rags, 9mm"): bigger stacks */ shells: 80, gift: 5, candy: 10, seed_tomato: 60, seed_potato: 60, seed_carrot: 60, seed_corn: 60, seed_herbs: 60, tomato: 24, potato: 24, carrot: 24, corn: 24, herbs: 24, wood: 80, nails: 80, lockpick: 20, arrow: 30, cranberry: 12, stuffing: 12, pie: 12, water: 12, beans: 12, snack: 12, drink: 12, coffee: 12, bandage: 20, meds: 20, antibio: 10, ammo: 150, scrap: 80, cloth: 60, tape: 30, battery: 50,
+    book: 20, watch: 5, jewelry: 5, wrench: 3, turkey: 2 };
   // merge partial stacks of the same thing (old saves had smaller stacks); entries with durability / quality never merge
   D.mergeStacks = function (list) {
     if (!Array.isArray(list)) return list;
